@@ -126,7 +126,7 @@ private fun HomeScreen(savedCount: Int, catalogueCount: Int, browse: () -> Unit,
    ActionCard("⌕", "Discover", "Browse films and TV", browse, Modifier.weight(1f))
    ActionCard("☆", "Your library", savedCount.toString() + " saved titles", library, Modifier.weight(1f))
   }
-  ActionCard("✎", "Quick notes", "Private, offline scratchpad", notes, Modifier.fillMaxWidth())
+  ActionCard("✎", "Quick notes", "Offline scratchpad", notes, Modifier.fillMaxWidth())
   Text("Veylora is a utility and media hub. It does not stream films or replace your Android Home screen.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
  }
 }
@@ -205,7 +205,7 @@ private fun MediaRow(item: MediaTitle, isSaved: Boolean, toggle: () -> Unit) {
 private fun NotesScreen(note: String, onNoteChange: (String) -> Unit) {
  Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
   Text("Quick note", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-  Text("A private scratchpad stored on this phone.", color = Muted, fontSize = 13.sp)
+  Text("An offline scratchpad stored on this phone.", color = Muted, fontSize = 13.sp)
   OutlinedTextField(
    value = note,
    onValueChange = onNoteChange,
