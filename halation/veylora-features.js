@@ -12,7 +12,7 @@
   root.innerHTML=`
     <div class="vpanel__shade"></div><div class="vpanel__box" role="dialog" aria-modal="true" aria-label="Veylora">
       <header class="vpanel__head"><div><span class="vpanel__eyebrow">VEYLORA // PERSONAL MEDIA</span><h2 id="vpTitle">Your library</h2></div><button class="vp-close" data-vp="close">CLOSE</button></header>
-      <nav class="vp-tabs"><button data-vp="library" class="on">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button><button data-vp="local">LOCAL HUB</button></nav>
+      <nav class="vp-tabs"><button data-vp="library" class="on">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button><button data-vp="local">LOCAL HUB</button><button data-vp="appearance">APPEARANCE</button></nav>
       <div class="vp-search"><input id="vpSearch" type="search" placeholder="Search your films and TV catalogue…" autocomplete="off"><div class="vp-filter"><button data-filter="all" class="on">ALL</button><button data-filter="film">FILMS</button><button data-filter="tv">TV</button></div></div>
       <div id="vpContent" class="vp-content"></div>
       <footer><span>ARROWS TO NAVIGATE</span><span>OK TO SELECT</span><span>BACK TO CLOSE</span></footer>
@@ -64,11 +64,37 @@
       <article class="vp-item"><div class="vp-kind">LOCAL WEATHER</div><strong>Weather at a glance</strong><span class="vp-note">Uses the launcher's weather provider when available.</span></article>
     </div><p class="vp-note">Local information stays optional and out of the way on the Veylora homepage.</p>`;
   }
+  function renderAppearance(){
+    $('vpTitle').textContent='Appearance';
+    const accent=localStorage.getItem('veylora-accent')||'cyan';
+    const reduced=document.documentElement.classList.contains('veylora-reduced-motion');
+    content.innerHTML=`<div class="vp-grid vp-controls">
+      <article class="vp-item"><div class="vp-kind">ACCENT COLOUR</div><strong>Veylora interface colour</strong>
+        <div class="vp-accent-list"><button data-accent="cyan" class="${accent==='cyan'?'on':''}">CYAN</button><button data-accent="ice" class="${accent==='ice'?'on':''}">ICE</button><button data-accent="violet" class="${accent==='violet'?'on':''}">VIOLET</button><button data-accent="amber" class="${accent==='amber'?'on':''}">AMBER</button></div></article>
+      <article class="vp-item"><div class="vp-kind">MOTION</div><strong>${reduced?'Reduced motion':'Standard motion'}</strong><button data-action="motion">${reduced?'ENABLE ANIMATIONS':'REDUCE ANIMATIONS'}</button></article>
+    </div><p class="vp-note">Accent and motion preferences are saved on this TV. Artwork and app content are unchanged.</p>`;
+  }
+  const accents={cyan:['#5ef6ff','94,246,255','#56a3a2'],ice:['#89bfff','137,191,255','#4f7da8'],violet:['#b99cff','185,156,255','#8063b4'],amber:['#ffc878','255,200,120','#b88643']};
+  function setAccent(name){
+    const value=accents[name]||accents.cyan;
+    const rootStyle=document.documentElement.style;
+    rootStyle.setProperty('--acc',value[0]);rootStyle.setProperty('--acc-rgb',value[1]);rootStyle.setProperty('--acc-dim',value[2]);
+    document.documentElement.classList.add('has-acc');
+    try{localStorage.setItem('veylora-accent',name)}catch(_){}
+  }
+  function applyPreferences(){
+    let accent='cyan';
+    try{accent=localStorage.getItem('veylora-accent')||'cyan'}catch(_){}
+    setAccent(accent);
+    let reduced=false;
+    try{reduced=localStorage.getItem('veylora-reduced-motion')==='1'}catch(_){}
+    document.documentElement.classList.toggle('veylora-reduced-motion',reduced);
+  }
   function render(){
     root.querySelectorAll('.vp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.vp===tab));
     root.querySelector('.vp-search').hidden=tab!=='library';
     root.querySelector('.vp-filter').hidden=tab!=='library';
-    if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else if(tab==='local')renderLocal();else renderSystem();
+    if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else if(tab==='local')renderLocal();else if(tab==='appearance')renderAppearance();else renderSystem();
     focusIndex=0;focusCurrent();
   }
   function focusables(){return [...root.querySelectorAll('button:not([disabled]),input')].filter(x=>!x.closest('[hidden]'))}
@@ -83,16 +109,18 @@
     if(name==='filter')w?.setTypeFilter?.(({all:'film',film:'tv',tv:'all'})[w.getState?.().filter||'all']);
     if(name==='settings')window.NATIVE?.openSettings?.();
     if(name==='clear-index')w?.clearIndex?.();
+    if(name==='motion'){const next=!document.documentElement.classList.contains('veylora-reduced-motion');document.documentElement.classList.toggle('veylora-reduced-motion',next);try{localStorage.setItem('veylora-reduced-motion',next?'1':'0')}catch(_){}}
     if(name==='refresh')location.reload();
     render();
   }
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.vp==='close'){close();return}
-    if(['library','recent','wallpaper','system','local'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
+    if(['library','recent','wallpaper','system','local','appearance'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
     if(b.dataset.filter){filter=b.dataset.filter;root.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));renderLibrary();return}
     if(b.dataset.save!==undefined){const t=catalogue[Number(b.dataset.save)];if(t&&!saved().some(x=>x.title===t.title)){write([...saved(),{...t,addedAt:Date.now()}]);renderLibrary()}return}
     if(b.dataset.remove!==undefined){const items=saved();items.splice(Number(b.dataset.remove),1);write(items);renderRecent();return}
+    if(b.dataset.accent){setAccent(b.dataset.accent);renderAppearance();return}
     if(b.dataset.action){action(b.dataset.action);return}
   });
   search.addEventListener('input',()=>{if(tab==='library')renderLibrary()});
@@ -114,6 +142,7 @@
     else e.stopImmediatePropagation();
   },true);
   async function start(){
+    applyPreferences();
     try{const r=await fetch('halation/wallhaven-catalog.json');if(r.ok){const c=await r.json();catalogue=Array.isArray(c.titles)?c.titles:[]}}catch(_){}
     const stage=document.querySelector('.stage');
     if(stage&&!$('veyloraLocalStrip')){
