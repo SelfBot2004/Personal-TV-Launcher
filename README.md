@@ -22,6 +22,7 @@ Veylora is an independent project and is not an official Home Deck release.
 - A personal saved-media library that stays separate from watch history and streaming services.
 - A discreet Local Hub for Scunthorpe and North Lincolnshire information, including the Number 4 bus and an optional route-conditions view.
 - A companion phone app that does not replace the Android Home screen or take over the Home button.
+- A full-screen-sized Android home-screen remote widget, so TV controls are available without opening the companion app.
 
 Veylora is a launcher and media organiser, not a streaming service. It does not provide films or television episodes.
 
@@ -38,6 +39,7 @@ The project is under active development on the `halation/home-deck-foundation` b
 | Media library | TV-side local library controls are present; the phone edition has a native catalogue browser and saved list |
 | Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
 | Mobile | The WebView prototype has been replaced in development by a native Compose implementation; build and device validation are pending |
+| Phone remote | Planned: a resizable, full-screen-sized home-screen widget with a D-pad, OK, Back, Home, volume and playback controls. Authenticated TV pairing and command transport are not implemented yet |
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
 
@@ -151,7 +153,7 @@ The two editions have separate application IDs and can be installed side by side
 3. **Apps and navigation** — app tiles, favourites, app drawer, organisation and reliable launch behaviour.
 4. **Wallpapers and media library** — API pagination, metadata cache, image loading, rotation, filters and local library refinement.
 5. **Veylora features and Local Hub** — Control Centre, personalisation, homepage layout controls, local bus/news/weather information and optional RoadWatch.
-6. **Native mobile companion** — catalogue browsing, saved titles, search, touch navigation and settings.
+6. **Native mobile companion and remote** — catalogue browsing, saved titles, search, touch navigation, settings and a full-screen-sized Android home-screen remote widget. The widget should use the same authenticated local-network pairing as the in-app remote, show connection state, and provide a D-pad, OK, Back, Home, volume, mute and playback controls.
 7. **Testing and refinement** — target TV, phone, fresh installs, upgrades, offline use, performance and crashes.
 8. **Final release** — branding, licensing, release builds, installation checks and published APKs.
 
