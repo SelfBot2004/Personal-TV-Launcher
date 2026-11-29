@@ -6,7 +6,7 @@
   'use strict';
 
   const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
-  const CACHE_KEY = 'veylora-wallhaven-metadata-v1';
+  const CACHE_KEY = 'veylora-wallhaven-metadata-v2';
   const MAX_CACHED_IMAGES = 1800;
   const MAX_PAGES_PER_TITLE = 100;
   const REQUEST_GAP_MS = 900;
@@ -21,6 +21,7 @@
   let rotationPaused = false;
   let rotationIntervalMinutes = 15;
   let typeFilter = 'all';
+  let styleFilter = 'cinematic';
   let requestQueue = [];
   let lastRequestAt = 0;
   let requestGate = Promise.resolve();
@@ -71,7 +72,7 @@
     release();
 
     const params = new URLSearchParams({
-      q: title.query,
+      q: styleFilter === 'cinematic' ? title.query + ' +cinematic' : title.query,
       categories: catalogue.defaults.categories,
       purity: catalogue.defaults.purity,
       resolutions: catalogue.defaults.resolutions,
@@ -229,6 +230,7 @@
       rotationPaused = !!settings.paused;
       rotationIntervalMinutes = [5, 15, 30, 60].includes(Number(settings.interval)) ? Number(settings.interval) : 15;
       typeFilter = ['all', 'film', 'tv'].includes(settings.filter) ? settings.filter : 'all';
+      styleFilter = ['cinematic', 'all'].includes(settings.style) ? settings.style : 'cinematic';
     } catch (_) {}
     showNext();
     scheduleRotation();
@@ -237,7 +239,7 @@
 
   function saveSettings() {
     try { localStorage.setItem('veylora-wallpaper-settings', JSON.stringify({
-      paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter
+      paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter, style: styleFilter
     })); } catch (_) {}
   }
   function scheduleRotation() {
@@ -254,11 +256,18 @@
     if (!['all', 'film', 'tv'].includes(value)) return;
     typeFilter = value; saveSettings(); showNext();
   }
+  function setStyleFilter(value) {
+    if (!['cinematic', 'all'].includes(value)) return;
+    styleFilter = value;
+    saveSettings();
+    clearIndex();
+  }
   function getState() {
     return {
       paused: rotationPaused,
       interval: rotationIntervalMinutes,
       filter: typeFilter,
+      style: styleFilter,
       cachedImages: [...groups.values()].reduce((sum, items) => sum + items.length, 0),
       cachedTitles: groups.size,
       scannedTitles,
@@ -275,5 +284,5 @@
     try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
     if (catalogue) scanCatalogue();
   }
-  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, getState, clearIndex };
+  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, setStyleFilter, getState, clearIndex };
 })();
