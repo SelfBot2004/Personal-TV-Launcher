@@ -1,58 +1,102 @@
 # Veylora
 
-**A cinematic Android TV home screen built around your apps and the films and series you love.**
+**A cinematic home screen for Android TV, with a native Android companion.**
 
-Veylora is a personal Android TV launcher project focused on turning the television's home screen into a clean, remote-friendly cinematic space. The aim is to combine a practical launcher with a rotating 4K backdrop catalogue, while keeping navigation fast and usable from a standard TV remote.
+Veylora is an artwork-first launcher project for Android TV. It is designed to make the television feel like a personal cinematic space: full-screen, focused artwork; a calm, organised home screen; familiar apps; and navigation that feels natural with a TV remote.
 
-The project has two Android editions: **Veylora TV**, targeting a Digihome 50T21UHDA running Android TV 11, and **Veylora Mobile**, a normal touch-operated phone app. The TV edition is built on [Home Deck](https://github.com/glidiandev/home-deck), an existing open-source Android TV launcher by **Glidian**. Veylora is an independent project and is not an official Home Deck release.
+The visual direction takes cues from the clarity and organisation of launchers such as Projectivy, while putting the artwork itself first. Wallpapers stay sharp and prominent, with restrained gradients and a consistent dark-and-cyan interface rather than a permanently blurred backdrop.
 
-> **Development status:** early foundation. The first automated Android debug build has succeeded. The Home Deck source is currently pinned as a Git submodule; the Veylora branding is applied by the build script. The Wallhaven catalogue configuration exists, but its search, download, cache and timed-rotation engine still needs implementing. See [Current status](#current-status).
+Veylora is being developed as two separate Android applications:
 
-## Direction
+- **Veylora TV** — a remote-friendly Android TV launcher, currently based on the open-source [Home Deck](https://github.com/glidiandev/home-deck) project by Glidian.
+- **Veylora Mobile** — a separate native Kotlin and Jetpack Compose companion app for browsing the shared film and television catalogue and maintaining a personal saved library.
 
-Veylora is intended to feel more like a cinematic front end than a conventional grid of app icons:
+Veylora is an independent project and is not an official Home Deck release.
 
-- Full-screen cinematic artwork, with a restrained cyan accent and subtle glow treatment.
-- Large, legible interface elements designed for a television viewed from across a room.
-- Reliable D-pad and OK/Back navigation.
-- Favourites and installed-app discovery, with quick access to HDMI inputs and TV settings.
-- A configurable wallpaper catalogue for selected films and television series.
-- A lightweight screensaver and sensible performance on modest Android TV hardware.
+## What Veylora is aiming to be
 
-The visual direction is deliberately restrained: the artwork should do most of the work, while the interface remains readable and responsive.
+- A cinematic, artwork-led TV homepage with clear, readable app rows.
+- A clean and cohesive visual language across the TV and phone editions.
+- Fast, predictable D-pad navigation and reliable app launching.
+- A curated film and television wallpaper catalogue, with progressive discovery and rotation.
+- A personal saved-media library that stays separate from watch history and streaming services.
+- A discreet Local Hub for Scunthorpe and North Lincolnshire information, including the Number 4 bus and an optional route-conditions view.
+- A companion phone app that does not replace the Android Home screen or take over the Home button.
 
-## Wallpaper catalogue
+Veylora is a launcher and media organiser, not a streaming service. It does not provide films or television episodes.
 
-The catalogue currently contains **121 films and 27 television series**. The selected titles and Wallhaven search settings are recorded in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json). The TV build includes a progressive Wallhaven engine and a Veylora controls panel. The panel searches the film/TV catalogue, lets you save titles to a local library, shows recently added saved titles, and provides wallpaper rotation/filter controls plus Android quick-settings access. Wallpaper metadata is cached and images crossfade into the full-screen background.
+## Current development status
 
-The intended search policy is:
+The project is under active development on the `halation/home-deck-foundation` branch. The original `main` branch is being kept separate.
+
+| Area | Current position |
+|---|---|
+| TV foundation | Home Deck integration and automated TV build are in place; physical-device checks remain ongoing |
+| Homepage design | Artwork-led styling, restrained shading and consistent app-tile treatment are being refined |
+| Apps and navigation | Existing Home Deck app discovery and remote navigation are retained; Veylora-specific styling is being layered on top |
+| Wallpaper engine | Wallhaven search, pagination, metadata caching and rotation code is integrated; live API behaviour and long-running TV performance still need device testing |
+| Media library | TV-side local library controls are present; the phone edition has a native catalogue browser and saved list |
+| Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
+| Mobile | The WebView prototype has been replaced in development by a native Compose implementation; build and device validation are pending |
+
+The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
+
+## Visual direction
+
+Veylora's interface uses a shared visual system across both editions:
+
+- Deep charcoal and blue-black surfaces.
+- Restrained cyan accents for focus, active controls and status.
+- Sharp, full-screen artwork with subtle edge gradients only where text needs contrast.
+- Consistent rounded app artwork, spacing and typography.
+- Motion that supports navigation rather than distracting from the content.
+- Reduced-motion handling where practical.
+
+The TV layout is designed around a 1920 × 1080 logical stage and scales to the display. The phone edition uses native Android Compose components and a touch-first layout.
+
+## Wallpapers
+
+The shared catalogue and search policy are in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json).
+
+The current intended policy is:
 
 | Setting | Target |
 |---|---|
 | Source | [Wallhaven](https://wallhaven.cc/) |
-| Results | All available results for each selected title |
-| Resolution | Exact 3840 × 2160 only |
+| Resolution | Exact 3840 × 2160 |
 | Aspect ratio | 16:9 |
-| Category | General only |
-| Purity | SFW only |
-| Rotation | Shuffle across the selected titles |
-| Change interval | Every 15 minutes |
+| Categories | General |
+| Purity | SFW |
+| Rotation | Shuffled across selected titles |
+| Default interval | 15 minutes |
 | Fallback | No lower-resolution fallback |
-| Cache strategy | Metadata first, then progressive downloads |
+| Discovery | Progressive metadata search |
+| Image downloads | Load only when an image is selected |
 
-The full implementation must paginate through every result page, deduplicate by Wallhaven image ID, and download in controlled batches. It must not attempt to download the entire catalogue on first launch. Cache limits, retry/backoff, storage visibility and a way to manage downloads are part of the planned implementation.
+The engine uses paginated API searches, retries transient failures, deduplicates by Wallhaven image ID and caps its local metadata index. It does not intentionally download every full-resolution image on first launch.
 
-**Important:** the engine is integrated into the TV build, but its live API behaviour and image rotation still require testing on the Digihome television. Wallpaper images remain the property of their respective creators and are subject to each image's licence and usage terms. Wallhaven is a discovery source, not the copyright owner of every image.
+Wallhaven API availability, browser access, provider limits, image caching and long-running rotation still need to be verified on the target television. Wallhaven is a discovery source; individual wallpapers remain the property of their creators and are subject to their own licences and terms.
+
+## Local Hub and RoadWatch
+
+The Local Hub is intended to sit quietly on the TV homepage rather than becoming another large dashboard. The planned information includes:
+
+- Local headlines and weather for Scunthorpe and North Lincolnshire.
+- Number 4 bus information, with useful stops and directions.
+- A simple map of the route.
+- Recent reported accidents, roadworks and other relevant road incidents.
+
+The current Local Hub is an interface preview only. Live bus departures, verified route geometry, local news feeds and road-incident data have not been connected. No train information is planned. Incident reports will need a permitted, attributable data source; they must not be presented as confirmed crashes when they are unverified reports.
 
 ## Build
 
 ### Requirements
 
 - JDK 17
-- Android SDK and platform tools
+- Android SDK (platforms 34 and 35; build tools 34 and 35)
 - Git with submodule support
 
-### Clone the project
+### Clone
 
 ```bash
 git clone --recurse-submodules https://github.com/SelfBot2004/Personal-TV-Launcher.git
@@ -60,13 +104,13 @@ cd Personal-TV-Launcher
 git checkout halation/home-deck-foundation
 ```
 
-If you already cloned without submodules:
+If the project was cloned without submodules:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-### Build a debug APK
+### Android TV debug APK
 
 From the repository root:
 
@@ -74,59 +118,67 @@ From the repository root:
 bash scripts/build-halation.sh
 ```
 
-The TV build applies Veylora branding to the checked-out Home Deck source and produces its APK under `third_party/home-deck/app/build/outputs/apk/debug/`.
+The build script applies Veylora branding and web assets to the pinned Home Deck submodule without rewriting the upstream submodule history. The TV APK is produced under:
 
-The phone app is built from the root `app/` module, using the same Gradle wrapper:
+```
+third_party/home-deck/app/build/outputs/apk/debug/
+```
+
+### Native mobile debug APK
+
+The phone edition is a separate Gradle module:
 
 ```bash
 ./third_party/home-deck/gradlew --no-daemon -p . :app:assembleDebug
 ```
 
-Its APK is produced under `app/build/outputs/apk/debug/`. The two editions use different Android application IDs, so they can be installed side by side. The mobile edition is a regular app, not a phone home-screen replacement; Android Back exits it normally.
+The mobile APK is produced under:
 
-[GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) builds both APKs on each development-branch push and uploads separate `veylora-tv-debug-apk` and `veylora-mobile-debug-apk` artifacts.
+```
+app/build/outputs/apk/debug/
+```
 
-## Current status
+The two editions have separate application IDs and can be installed side by side. The phone app is a normal app, not a Home-screen replacement.
 
-- [x] Development branch created; the original `main` branch is kept separate.
-- [x] Home Deck pinned as an upstream Git submodule.
-- [x] Initial 148-title Wallhaven catalogue and search policy recorded.
-- [x] Automated Android TV and mobile APK build workflow added.
-- [x] Separate Android application IDs for TV and phone editions.
-- [x] Mobile edition opens as a normal app and does not register as a phone Home launcher.\n- [x] Validate catalogue structure, required wallpaper settings and duplicate titles before building.\n- [x] Make the build fail clearly if expected upstream branding anchors change.
-- [x] First debug APK built successfully in GitHub Actions.
-- [x] Apply Veylora branding to the Home Deck app name, interface title, update links and visual accent during the build.\n- [ ] Decide whether to replace the inherited Home Deck Android application ID before a public release.
-- [ ] Implement Wallhaven API search and pagination for every catalogue title.
-- [ ] Implement metadata persistence, deduplication and progressive image downloads.
-- [ ] Implement cache management and 15-minute shuffled wallpaper rotation.
-- [ ] Test the new library panel, wallpaper controls, D-pad behaviour, app launching, HDMI inputs, sleep/wake and performance on the Digihome TV.
-- [ ] Finish and test mobile-specific navigation and features beyond the initial app shell.
-- [ ] Produce and test release APKs on the target television and phone.
+### Automated builds
 
-The project is not yet a finished replacement launcher. Features are marked complete only after they are implemented and tested.
+[GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) validates the catalogue and JavaScript, builds both Android editions and uploads separate TV and mobile debug APK artifacts. A successful CI build is not a substitute for testing the APKs on the Digihome television and Galaxy A15.
+
+## Development roadmap
+
+1. **TV foundation and stability** — startup, D-pad navigation, Back behaviour, app launch, scaling and performance.
+2. **Cinematic homepage** — sharp artwork, cohesive typography, layout, subtle transitions and focus treatment.
+3. **Apps and navigation** — app tiles, favourites, app drawer, organisation and reliable launch behaviour.
+4. **Wallpapers and media library** — API pagination, metadata cache, image loading, rotation, filters and local library refinement.
+5. **Veylora features and Local Hub** — Control Centre, personalisation, homepage layout controls, local bus/news/weather information and optional RoadWatch.
+6. **Native mobile companion** — catalogue browsing, saved titles, search, touch navigation and settings.
+7. **Testing and refinement** — target TV, phone, fresh installs, upgrades, offline use, performance and crashes.
+8. **Final release** — branding, licensing, release builds, installation checks and published APKs.
+
+Features are marked complete only when implemented and tested. The current development builds are not final releases.
 
 ## Upstream project and acknowledgements
 
-Veylora builds on the work of other developers. The following credits are retained in recognition of that work:
+Veylora builds on the work of other developers. The following credits are retained:
 
-- **[Home Deck](https://github.com/glidiandev/home-deck) — Glidian.** The Android TV launcher foundation used by this project. Home Deck is distributed under the MIT License; its original copyright and licence notice must be retained with the upstream source.
-- **[KIDŌ](https://github.com/glidiandev/kido) — Glidian.** Home Deck's README credits KIDŌ as an earlier project in its lineage.
-- **[cleanyourtv](https://github.com/Gathin23/cleanyourtv) — Gathin.** Also credited by Home Deck as an earlier influence in that project lineage.
-- **[dineshalphaque](https://github.com/dineshalphaque).** Home Deck credits their v0.2 fixes for WebView recovery, focus glow/fading, reduced reloads and app-list scrolling.
-- **[Michroma](https://fonts.google.com/specimen/Michroma), [Rajdhani](https://fonts.google.com/specimen/Rajdhani), [Saira](https://fonts.google.com/specimen/Saira) and [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono).** Typeface work credited by Home Deck; the fonts are distributed under the SIL Open Font License. Their individual licence files remain with the font assets.
+- **[Home Deck](https://github.com/glidiandev/home-deck) — Glidian.** The Android TV launcher foundation. Home Deck is distributed under the MIT License; retain its original copyright and licence notice with the upstream source.
+- **[KIDŌ](https://github.com/glidiandev/kido) — Glidian.** Credited by Home Deck as an earlier project in its lineage.
+- **[cleanyourtv](https://github.com/Gathin23/cleanyourtv) — Gathin.** Also credited by Home Deck as an earlier influence.
+- **[dineshalphaque](https://github.com/dineshalphaque).** Home Deck credits fixes for WebView recovery, focus glow/fading, reduced reloads and app-list scrolling.
+- **[Michroma](https://fonts.google.com/specimen/Michroma), [Rajdhani](https://fonts.google.com/specimen/Rajdhani), [Saira](https://fonts.google.com/specimen/Saira) and [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono).** Typeface work credited by Home Deck; these fonts are distributed under the SIL Open Font License. Their individual licence files remain with the font assets.
 - **[Open-Meteo](https://open-meteo.com/).** Weather service credited by Home Deck for its optional weather feature.
-- **[Wallhaven](https://wallhaven.cc/).** Intended wallpaper discovery source for Veylora. Wallhaven and the individual wallpaper creators are independent of this project.
+- **[Wallhaven](https://wallhaven.cc/).** Intended wallpaper discovery source. Wallhaven and individual wallpaper creators are independent of Veylora.
 
 ### Third-party artwork and trademarks
 
-Home Deck's bundled app tiles are described by its author as fan-made artwork based on third-party app logos. Those logos and brand names belong to their respective owners and are **not** covered by Home Deck's MIT licence. They do not imply endorsement or affiliation. Wallpaper images found through Wallhaven likewise remain subject to their creators' rights and terms. Veylora should not redistribute third-party artwork unless the relevant licence or permission allows it.
+Home Deck's bundled app tiles are described by its author as fan-made artwork based on third-party app logos. Those logos and brand names belong to their respective owners and are not covered by Home Deck's MIT licence. They do not imply endorsement or affiliation. Wallpapers found through Wallhaven likewise remain subject to their creators' rights and terms. Veylora should not redistribute third-party artwork unless the relevant licence or permission allows it.
 
 ## Licensing
 
-The linked Home Deck project is licensed under the **MIT License**. See [third_party/HOME-DECK-LICENSE](third_party/HOME-DECK-LICENSE) and the [upstream licence](https://github.com/glidiandev/home-deck/blob/main/LICENSE).
+The linked Home Deck project is licensed under the MIT License. See [third_party/HOME-DECK-LICENSE](third_party/HOME-DECK-LICENSE) and the [upstream licence](https://github.com/glidiandev/home-deck/blob/main/LICENSE).
 
-That MIT licence applies to Home Deck's covered source; it does not automatically apply to third-party logos, fonts under their own licences, or wallpaper images. The original Personal TV Launcher prototype and Veylora-specific contributions do not yet have a separate repository-wide licence declaration.
+That MIT licence applies to Home Deck's covered source; it does not automatically apply to third-party logos, fonts under their own licences or wallpaper images. Veylora-specific contributions do not yet have a separate repository-wide licence declaration.
 
 ## Independence and trademarks
 
-Veylora is an independent community project. It is not affiliated with, endorsed by, or sponsored by Glidian, the Home Deck project, Wallhaven, Google, Android, or any streaming service. Product names, app names and logos are the property of their respective owners.
+Veylora is an independent community project. It is not affiliated with, endorsed by or sponsored by Glidian, Home Deck, Wallhaven, Google, Android or any streaming service. Product names, app names and logos are the property of their respective owners.
