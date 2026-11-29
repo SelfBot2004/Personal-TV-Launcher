@@ -39,11 +39,13 @@ Acceptance:
 
 **Goal:** make installed apps easy to find and organise without cluttering the home screen.
 
+Existing foundation: the pinned Home Deck source already provides a seven-slot favourites row, pin/unpin, D-pad reordering within favourites and app groups, package-keyed order persistence, rename/reset-name, hide/unhide, app information and uninstall actions. Phase 2 should verify and refine these inherited controls rather than duplicate them.
+
 Work:
-- A compact favourites row with pin/unpin and deterministic ordering.
-- A complete app drawer with search and sensible alphabetical sorting.
+- Verify the existing compact favourites row with pin/unpin and deterministic ordering.
+- A complete app drawer with predictable grouping and a quick way to find installed apps; add search only if the existing Jump To/app navigation does not already cover it.
 - User-controlled reorder, hide/show and optional small groups/categories.
-- Recently launched apps based on actual launch events, clearly separate from saved media.
+- Recently launched apps based on actual launch events, clearly separate from saved media (Home Deck already tracks recent launches; validate this on-device).
 - Preserve app identity by package name rather than display label.
 - Empty, loading, unavailable and uninstall states; hidden apps remain accessible in management.
 - Safe defaults and a reset-layout action.
