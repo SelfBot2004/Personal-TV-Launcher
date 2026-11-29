@@ -64,12 +64,16 @@
   function renderSystem(){
     $('vpTitle').textContent='Quick settings';
     const net=window.NATIVE?.network?.()||{};
-    content.innerHTML=`<div class="vp-grid vp-controls">
-      <article class="vp-item"><div class="vp-kind">NETWORK</div><strong>${esc(net.type||'Status unavailable')}</strong><span class="vp-note">Connection reported by Android TV</span></article>
-      <article class="vp-item"><div class="vp-kind">DEVICE</div><strong>${esc((window.NATIVE?.device?.()||{}).name||'Android TV')}</strong><span class="vp-note">Veylora launcher device</span></article>
-      <article class="vp-item"><div class="vp-kind">ANDROID SETTINGS</div><strong>System settings</strong><button data-action="settings">OPEN SETTINGS</button></article>
-      <article class="vp-item"><div class="vp-kind">LAUNCHER</div><strong>Refresh Veylora</strong><button data-action="refresh">REFRESH VIEW</button></article>
-    </div><p class="vp-note">Wi-Fi, display and sound controls remain in Android's own settings, so Veylora does not replace or interfere with system controls.</p>`;
+    const device=window.NATIVE?.device?.()||{};
+    const resolution=device.width&&device.height?(device.width+' × '+device.height+' UI · '+(device.panel||'')+'p panel'):'Display information unavailable';
+    content.innerHTML='<div class="vp-grid vp-controls">'+
+      '<article class="vp-item"><div class="vp-kind">NETWORK</div><strong>'+esc(String(net.type||'Status unavailable').toUpperCase())+'</strong><span class="vp-note">Connection reported by Android TV</span><button data-action="network">NETWORK SETTINGS</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">DEVICE</div><strong>'+esc(device.name||device.model||'Android TV')+'</strong><span class="vp-note">'+esc((device.manufacturer||'')+' '+(device.model||'')+' · Android '+(device.androidVersion||'unknown'))+'</span><span class="vp-note">'+esc(resolution)+'</span></article>'+
+      '<article class="vp-item"><div class="vp-kind">PICTURE</div><strong>Display settings</strong><button data-action="picture">OPEN PICTURE SETTINGS</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">SOUND</div><strong>Audio settings</strong><button data-action="sound">OPEN SOUND SETTINGS</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">ANDROID</div><strong>System settings</strong><button data-action="settings">OPEN ALL SETTINGS</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">LAUNCHER</div><strong>Refresh Veylora</strong><button data-action="refresh">REFRESH VIEW</button></article>'+
+    '</div><p class="vp-note">System controls open Android settings directly. Availability depends on the TV firmware; Veylora does not simulate unsupported settings.</p>';
   }
   function weatherDescription(code){
     const labels={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',
@@ -190,7 +194,10 @@
     if(name==='style')w?.setStyleFilter?.(w.getState?.().style==='cinematic'?'all':'cinematic');
     if(name==='purity'){const ok=w?.togglePurityMode?.();notify(ok===false?'Add a Wallhaven API key in Wallpaper settings first':(w?.getState?.().purity==='nsfw'?'NSFW ONLY':'SFW ONLY'));}
     if(name==='save-api-key'){const input=$('vpWallhavenKey');const ok=w?.setApiKey?.(input?.value||'');if(ok){if(input)input.value='';notify('Wallhaven API key saved securely on this TV');}else notify('Could not save API key');}
-    if(name==='settings')window.NATIVE?.openSettings?.();
+    if(name==='settings')window.NATIVE?.openSettings?.('all');
+    if(name==='picture')window.NATIVE?.openSettings?.('picture');
+    if(name==='sound')window.NATIVE?.openSettings?.('sound');
+    if(name==='network')window.NATIVE?.openSettings?.('network');
     if(name==='weather-refresh')loadLocalWeather(true);
     if(name==='bus-live')window.NATIVE?.openExternalUrl?.('https://northlincsbus.r2p.com/');
     if(name==='bus-map')window.NATIVE?.openExternalUrl?.('https://www.northlincs.gov.uk/roads-paths-and-transport/public-transport-and-amenities/bus-services-and-information/bus-service-maps/');
