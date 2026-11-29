@@ -93,7 +93,7 @@ features = root / "halation/veylora-features.js"
 (upstream / "app/src/main/assets/www/veylora-features.js").write_bytes(features.read_bytes())
 PY
 
-# Keep the TV and phone editions on the same catalogue and Veylora visual system.
+# Apply the Veylora TV visual assets.
 cp "$ROOT/halation/veylora-features.css" "$UPSTREAM/app/src/main/assets/www/veylora-features.css"
 cp "$ROOT/halation/veylora-home.css" "$UPSTREAM/app/src/main/assets/www/halation.css"
 
@@ -176,7 +176,6 @@ CSS
 # Replace legacy inline CSS with the checked-in shared Veylora styles.
 cp "$ROOT/halation/veylora-features.css" "$UPSTREAM/app/src/main/assets/www/veylora-features.css"
 cp "$ROOT/halation/veylora-home.css" "$UPSTREAM/app/src/main/assets/www/halation.css"
-cp "$ROOT/halation/catalog/wallhaven-catalog.json" "$ROOT/app/src/main/assets/wallhaven-catalog.json"
 
 chmod +x "$UPSTREAM/gradlew"
 cd "$UPSTREAM"
