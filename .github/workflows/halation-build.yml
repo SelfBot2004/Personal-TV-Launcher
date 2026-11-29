@@ -1,4 +1,4 @@
-name: Halation Android build
+name: Cineglint Android build
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
   android:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out Halation and Home Deck
+      - name: Check out Cineglint and Home Deck
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -33,14 +33,14 @@ jobs:
       - name: Install Android build tools
         run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Build Halation debug APK
+      - name: Build Cineglint debug APK
         run: bash ./scripts/build-halation.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: halation-debug-apk
+          name: cineglint-debug-apk
           path: third_party/home-deck/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-# CI pipeline for the Halation development branch.
+# CI pipeline for the Cineglint development branch.
