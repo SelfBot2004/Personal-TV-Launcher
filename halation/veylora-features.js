@@ -99,7 +99,7 @@
     content.innerHTML='<div class="vp-grid vp-controls">'+
       '<article class="vp-item"><div class="vp-kind">SCUNTHORPE WEATHER</div>'+weatherMarkup+'<button data-action="weather-refresh">REFRESH WEATHER</button></article>'+
       '<article class="vp-item"><div class="vp-kind">SERVICE 4 · BUS ROUTE</div><strong>Scunthorpe Bus Station ↔ Humberside Airport</strong>'+
-        '<span class="vp-note">Via Old Brumby, Ashby, Ashby Turn, Lakeside, Brigg, Broughton, Wressle, Castlethorpe, Silversides, Wrawby, Barnetby Le Wold and Melton Ross.</span>'+
+        '<span class="vp-note">Via Old Brumby, Ashby, Ashby Turn, Lakeside, Brigg Lodge, Broughton, Wressle, Castlethorpe, Silversides, Wrawby, Barnetby Le Wold and Melton Ross.</span>'+
         '<span class="vp-note">North Lincolnshire Council lists this route as operating seven days a week. Check live service changes before travel.</span>'+
         '<button data-action="bus-live">OPEN LIVE BUS TIMES</button><button data-action="bus-map">OPEN OFFICIAL ROUTE MAP</button></article>'+
       '<article class="vp-item"><div class="vp-kind">LOCAL NEWS</div><strong>Scunthorpe and North Lincolnshire</strong>'+
