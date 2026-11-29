@@ -36,6 +36,21 @@ for old, new in string_replacements.items():
 strings.write_text(text, encoding="utf-8")
 ET.parse(strings)  # Catch malformed XML before Gradle does.
 
+# Apply Veylora's TV banner/icon without modifying the pinned upstream submodule.
+tv_manifest = upstream / "app/src/main/AndroidManifest.xml"
+tree = ET.parse(tv_manifest)
+application = tree.getroot().find("application")
+if application is None:
+    raise SystemExit("Home Deck manifest has no application element")
+android_ns = "{http://schemas.android.com/apk/res/android}"
+application.set(android_ns + "icon", "@drawable/veylora_tv_banner")
+application.set(android_ns + "banner", "@drawable/veylora_tv_banner")
+tree.write(tv_manifest, encoding="utf-8", xml_declaration=True)
+
+tv_icon = upstream / "app/src/main/res/drawable/veylora_tv_banner.xml"
+tv_icon.parent.mkdir(parents=True, exist_ok=True)
+tv_icon.write_bytes((root / "app/src/main/res/drawable/veylora_tv_banner.xml").read_bytes())
+
 page = upstream / "app/src/main/assets/www/index.html"
 text = page.read_text(encoding="utf-8")
 page_replacements = {
