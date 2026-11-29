@@ -1,27 +1,28 @@
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+ id("com.android.application")
+ id("org.jetbrains.kotlin.android")
+ id("org.jetbrains.kotlin.plugin.compose")
 }
-
 android {
-    namespace = "com.ollysharp.tvlauncher"
-    compileSdk = 35
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
-    defaultConfig {
-        // Intentionally distinct from the Home Deck-based Android TV package.
-        applicationId = "com.ollysharp.veylora.mobile"
-        minSdk = 23
-        targetSdk = 28
-        versionCode = 1
-        versionName = "0.1.0"
-    }
+ namespace = "com.ollysharp.tvlauncher"
+ compileSdk = 35
+ compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+ kotlinOptions { jvmTarget = "17" }
+ buildFeatures { compose = true }
+ defaultConfig {
+  applicationId = "com.ollysharp.veylora.mobile"
+  minSdk = 23
+  targetSdk = 35
+  versionCode = 2
+  versionName = "0.2.0"
+ }
+}
+dependencies {
+ implementation(platform("androidx.compose:compose-bom:2025.01.00"))
+ implementation("androidx.activity:activity-compose:1.10.0")
+ implementation("androidx.compose.ui:ui")
+ implementation("androidx.compose.ui:ui-tooling-preview")
+ implementation("androidx.compose.material3:material3")
+ implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+ debugImplementation("androidx.compose.ui:ui-tooling")
 }
