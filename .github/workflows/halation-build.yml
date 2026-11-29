@@ -42,3 +42,5 @@ jobs:
           name: halation-debug-apk
           path: third_party/home-deck/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+# CI pipeline for the Halation development branch.
