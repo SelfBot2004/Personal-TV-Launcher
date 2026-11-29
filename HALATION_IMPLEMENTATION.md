@@ -1,8 +1,8 @@
-# Cineglint implementation notes
+# Veylora implementation notes
 
 ## Project identity
 
-Cineglint is the product name for this Android TV launcher. The development branch remains `halation/home-deck-foundation` for continuity; it does not change the product name.
+Veylora is the product name for this Android TV launcher. The development branch remains `halation/home-deck-foundation` for continuity; it does not change the product name.
 
 ## Foundation
 
@@ -29,13 +29,13 @@ The machine-readable title list and search policy are in `halation/catalog/wallh
 - Shuffle across selected titles and rotate every 15 minutes.
 - Deduplicate by Wallhaven ID.
 - Fetch metadata first, then download progressively in controlled batches.
-- Do not launch a 32-title bulk download on first app start.
+- Do not launch a 148-title bulk download on first app start.
 - Implement cache size controls, storage visibility and retry/backoff.
 
 ## Implementation order
 
 1. Import/build the pinned Home Deck foundation safely.
-2. Apply the Cineglint identity while preserving working launcher functions.
+2. Apply the Veylora identity while preserving working launcher functions.
 3. Confirm the Android project builds.
 4. Implement Wallhaven search, pagination and metadata persistence.
 5. Add progressive caching, deduplication, storage controls and 15-minute rotation.
