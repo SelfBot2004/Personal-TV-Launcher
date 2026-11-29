@@ -4,7 +4,7 @@
 
 Veylora is a personal Android TV launcher project focused on turning the television's home screen into a clean, remote-friendly cinematic space. The aim is to combine a practical launcher with a rotating 4K backdrop catalogue, while keeping navigation fast and usable from a standard TV remote.
 
-The project targets a **Digihome 50T21UHDA running Android TV 11**. It is being developed on top of [Home Deck](https://github.com/glidiandev/home-deck), an existing open-source Android TV launcher by **Glidian**. Home Deck provides the starting point for app discovery, favourites, HDMI inputs, D-pad navigation, settings and screensaver behaviour. Veylora is an independent project and is not an official Home Deck release.
+The project has two Android editions: **Veylora TV**, targeting a Digihome 50T21UHDA running Android TV 11, and **Veylora Mobile**, a normal touch-operated phone app. The TV edition is built on [Home Deck](https://github.com/glidiandev/home-deck), an existing open-source Android TV launcher by **Glidian**. Veylora is an independent project and is not an official Home Deck release.
 
 > **Development status:** early foundation. The first automated Android debug build has succeeded. The Home Deck source is currently pinned as a Git submodule; the Veylora branding is applied by the build script. The Wallhaven catalogue configuration exists, but its search, download, cache and timed-rotation engine still needs implementing. See [Current status](#current-status).
 
@@ -74,25 +74,34 @@ From the repository root:
 bash scripts/build-halation.sh
 ```
 
-The script applies the current Veylora branding to the checked-out Home Deck working tree and runs the Gradle debug build. The APK is produced under:
+The TV build applies Veylora branding to the checked-out Home Deck source and produces its APK under `third_party/home-deck/app/build/outputs/apk/debug/`.
 
-`third_party/home-deck/app/build/outputs/apk/debug/`
+The phone app is built from the root `app/` module, using the same Gradle wrapper:
 
-The same build runs automatically through [GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) when changes are pushed to the development branch. Successful runs upload a `veylora-debug-apk` build artifact.
+```bash
+./third_party/home-deck/gradlew --no-daemon -p . :app:assembleDebug
+```
+
+Its APK is produced under `app/build/outputs/apk/debug/`. The two editions use different Android application IDs, so they can be installed side by side. The mobile edition is a regular app, not a phone home-screen replacement; Android Back exits it normally.
+
+[GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) builds both APKs on each development-branch push and uploads separate `veylora-tv-debug-apk` and `veylora-mobile-debug-apk` artifacts.
 
 ## Current status
 
 - [x] Development branch created; the original `main` branch is kept separate.
 - [x] Home Deck pinned as an upstream Git submodule.
 - [x] Initial 148-title Wallhaven catalogue and search policy recorded.
-- [x] Automated Android build workflow added.\n- [x] Validate catalogue structure, required wallpaper settings and duplicate titles before building.\n- [x] Make the build fail clearly if expected upstream branding anchors change.
+- [x] Automated Android TV and mobile APK build workflow added.
+- [x] Separate Android application IDs for TV and phone editions.
+- [x] Mobile edition opens as a normal app and does not register as a phone Home launcher.\n- [x] Validate catalogue structure, required wallpaper settings and duplicate titles before building.\n- [x] Make the build fail clearly if expected upstream branding anchors change.
 - [x] First debug APK built successfully in GitHub Actions.
 - [x] Apply Veylora branding to the Home Deck app name, interface title, update links and visual accent during the build.\n- [ ] Decide whether to replace the inherited Home Deck Android application ID before a public release.
 - [ ] Implement Wallhaven API search and pagination for every catalogue title.
 - [ ] Implement metadata persistence, deduplication and progressive image downloads.
 - [ ] Implement cache management and 15-minute shuffled wallpaper rotation.
 - [ ] Test D-pad behaviour, app launching, HDMI inputs, sleep/wake and performance on the Digihome TV.
-- [ ] Produce and test a release APK on the target television.
+- [ ] Finish and test mobile-specific navigation and features beyond the initial app shell.
+- [ ] Produce and test release APKs on the target television and phone.
 
 The project is not yet a finished replacement launcher. Features are marked complete only after they are implemented and tested.
 
