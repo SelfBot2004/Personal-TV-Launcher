@@ -55,6 +55,7 @@ window.NATIVE = (() => {
     openLiveTv: () => B.openLiveTv(),
     wallhavenApiKey: () => B.wallhavenApiKey(),
     setWallhavenApiKey: value => B.setWallhavenApiKey(value),
+    openExternalUrl: url => B.openExternalUrl(url),
     openSettings: which => B.openSettings(which),
     // the opt-in Home button helper: is it on, switch it ('on', 'off', or 'grant' when the one-time adb grant is missing)
     homeHelper: () => B.homeHelper(),
