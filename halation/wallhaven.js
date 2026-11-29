@@ -18,6 +18,9 @@
   let activeLayer = 0;
   let rotationTimer = null;
   let scanStarted = false;
+  let rotationPaused = false;
+  let rotationIntervalMinutes = 15;
+  let typeFilter = 'all';
   let requestQueue = [];
   let lastRequestAt = 0;
   let requestGate = Promise.resolve();
@@ -153,11 +156,14 @@
   function pickImage() {
     const available = allGroups();
     if (!available.length) return null;
-    const [title, images] = available[Math.floor(Math.random() * available.length)];
+    const eligible = available.filter(([name, images]) => images.some(item => typeFilter === 'all' || item.type === typeFilter));
+    if (!eligible.length) return null;
+    const [title, images] = eligible[Math.floor(Math.random() * eligible.length)];
     if (!images.length) return null;
     const previous = layers[activeLayer] && layers[activeLayer].dataset.wallhavenId;
     let choices = images;
     if (images.length > 1) choices = images.filter(item => item.id !== previous);
+    choices = choices.filter(item => typeFilter === 'all' || item.type === typeFilter);
     const image = choices[Math.floor(Math.random() * choices.length)];
     return image ? { ...image, group: title } : null;
   }
@@ -208,13 +214,36 @@
     }
 
     readCache();
+    try {
+      const settings = JSON.parse(localStorage.getItem('veylora-wallpaper-settings') || '{}');
+      rotationPaused = !!settings.paused;
+      rotationIntervalMinutes = [5, 15, 30, 60].includes(Number(settings.interval)) ? Number(settings.interval) : 15;
+      typeFilter = ['all', 'film', 'tv'].includes(settings.filter) ? settings.filter : 'all';
+    } catch (_) {}
     showNext();
-    rotationTimer = setInterval(
-      showNext,
-      Math.max(1, Number(catalogue.defaults.rotationIntervalMinutes) || 15) * 60000
-    );
+    scheduleRotation();
     scanCatalogue();
   }
 
-  window.WallhavenBackground = { start, rotateNow: showNext };
+  function saveSettings() {
+    try { localStorage.setItem('veylora-wallpaper-settings', JSON.stringify({
+      paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter
+    })); } catch (_) {}
+  }
+  function scheduleRotation() {
+    if (rotationTimer) clearInterval(rotationTimer);
+    rotationTimer = setInterval(() => { if (!rotationPaused) showNext(); }, rotationIntervalMinutes * 60000);
+  }
+  function setPaused(value) { rotationPaused = !!value; saveSettings(); }
+  function setIntervalMinutes(value) {
+    const n = Number(value);
+    if (![5, 15, 30, 60].includes(n)) return;
+    rotationIntervalMinutes = n; saveSettings(); scheduleRotation();
+  }
+  function setTypeFilter(value) {
+    if (!['all', 'film', 'tv'].includes(value)) return;
+    typeFilter = value; saveSettings(); showNext();
+  }
+  function getState() { return { paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter }; }
+  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, getState };
 })();
