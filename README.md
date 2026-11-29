@@ -75,7 +75,7 @@ The current intended policy is:
 | Discovery | Progressive metadata search |
 | Image downloads | Load only when an image is selected |
 
-The engine uses paginated API searches, retries transient failures, deduplicates by Wallhaven image ID and caps its local metadata index. It does not intentionally download every full-resolution image on first launch.
+The engine uses paginated API searches, retries transient failures, deduplicates by Wallhaven image ID and caps its local metadata index. The default cinematic-only mode adds Wallhaven's `cinematic` tag as a required search tag, while an optional all-styles mode restores broader results. This is a metadata/tag filter, not an AI visual classifier, so coverage depends on how uploaders tag their images. It does not intentionally download every full-resolution image on first launch.
 
 Wallhaven API availability, browser access, provider limits, image caching and long-running rotation still need to be verified on the target television. Wallhaven is a discovery source; individual wallpapers remain the property of their creators and are subject to their own licences and terms.
 
