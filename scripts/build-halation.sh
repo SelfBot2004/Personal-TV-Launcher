@@ -196,6 +196,8 @@ engine = root / "halation/wallhaven.js"
 (upstream / "app/src/main/assets/www/wallhaven.js").write_bytes(engine.read_bytes())
 features = root / "halation/veylora-features.js"
 (upstream / "app/src/main/assets/www/veylora-features.js").write_bytes(features.read_bytes())
+native = root / "halation/native.js"
+(upstream / "app/src/main/assets/www/native.js").write_bytes(native.read_bytes())
 PY
 
 # Apply the Veylora TV visual assets.
