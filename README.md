@@ -9,7 +9,7 @@ The visual direction takes cues from the clarity and organisation of launchers s
 Veylora is being developed as two separate Android applications:
 
 - **Veylora TV** — a remote-friendly Android TV launcher, currently based on the open-source [Home Deck](https://github.com/glidiandev/home-deck) project by Glidian.
-- **Veylora Mobile** — a separate native Kotlin and Jetpack Compose all-in-one hub planned to combine TV control and viewing, secure file transfer, a labelled CRT/video-effects studio, media tools and practical phone utilities.
+- **Veylora Mobile** — a separate native Kotlin and Jetpack Compose all-in-one hub planned to combine TV control and viewing, secure file transfer, a stackable CRT/video-effects studio with per-effect controls and presets, media tools and practical phone utilities.
 
 Veylora is an independent project and is not an official Home Deck release.
 
