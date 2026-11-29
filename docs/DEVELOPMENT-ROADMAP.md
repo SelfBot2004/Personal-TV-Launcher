@@ -20,7 +20,9 @@ This roadmap applies only to the Android TV launcher in this repository. Veylora
 - Audit Back, Home, D-pad focus, OK/select, long-press and coloured remote keys.
 - Verify red/green/blue shortcuts and yellow SFW/NSFW wallpaper toggle without stealing unrelated key events.
 - Verify app launch/return for the apps installed by the user.
-- Harden wallpaper cancellation, retries/backoff, cache bounds, stale results and rotation lifecycle.
+- Harden wallpaper cancellation, retries/backoff, bounded pagination/cache, stale results and rotation lifecycle.
+- Keep the Wallhaven key encrypted with Android Keystore; migrate older local-only settings safely.
+- Clear the currently displayed wallpaper when purity/style changes, preventing stale SFW/NSFW cross-over.
 - Guard optional native bridge methods and unavailable network/provider states.
 - Add diagnostics without logging API keys or personal data.
 
@@ -42,7 +44,8 @@ Acceptance: changes persist; D-pad focus remains predictable after filtering, re
 
 - Show device model, Android version, display information and network status where public Android APIs permit.
 - Show storage/memory information only where supported and meaningful.
-- Add shortcuts to relevant Android system settings.
+- Add shortcuts to relevant Android system settings (all settings, picture, sound and network).
+- Show the device model, Android version and available display dimensions.
 - Provide safe refresh/recovery actions with confirmation for disruptive operations.
 - Clearly label unsupported or permission-denied information; never simulate a setting change.
 
@@ -60,22 +63,22 @@ Acceptance: preferences survive restart; focus and readability remain clear at T
 
 ## Phase 5 — Local Hub
 
-- Scunthorpe and North Lincolnshire weather with source and last-updated time.
-- Local headlines from permitted feeds with source, timestamp and duplicate handling.
-- Number 4 bus information and route map only after validating the route and stops against authoritative transport data.
+- Scunthorpe and North Lincolnshire weather with source and last-updated time. Current Open-Meteo conditions are integrated.
+- Link to North Lincolnshire Council's Scunthorpe news page. Do not copy headlines without a permitted feed and attribution.
+- Number 4 bus route summary is based on North Lincolnshire Council's published service map; link to the official route map and R2P live information portal rather than inventing departures.
 - Keep the homepage entry compact; put detail in the Local Hub.
 
-Acceptance: every live item shows source and freshness; stale/offline data is labelled; no invented departures or route details.
+Acceptance: weather shows source and freshness; offline states are explicit; transport links are clearly external; no invented departures or route details. Live news and road incident feeds remain out of scope until permitted sources are confirmed.
 
 ## Phase 6 — RoadWatch
 
-- Add route-relevant roadworks and reported incidents only where permitted, attributable sources exist.
+- Link to the council's official highways updates. A live incident feed remains unimplemented until a permitted, attributable data source is available.
 - Distinguish official notices, confirmed closures and unverified public reports.
 - Show source, age and verification state.
 - Keep the homepage conditions strip discreet; provide detail in the Local Hub.
 - Do not scrape services that prohibit it or imply all incidents are known.
 
-Acceptance: no unsupported claims; every incident is sourced and timestamped; unknown/stale states are explicit.
+Acceptance: no unsupported claims; every incident is sourced and timestamped; unknown/stale states are explicit. The current council-news link is not a live incident feed.
 
 ## Phase 7 — Device testing and refinement
 
