@@ -71,6 +71,9 @@ if "halation.css" not in text:
 script = '<script src="wallhaven.js"></script>' + chr(10)
 if "wallhaven.js" not in text:
     text = text.replace('<script src="saver.js"></script>', '<script src="saver.js"></script>' + chr(10) + script, 1)
+start_call = '  window.WallhavenBackground?.start();'
+if start_call not in text:
+    text = text.replace('  TV.start();', '  TV.start();' + chr(10) + start_call, 1)
 page.write_text(text, encoding="utf-8")
 
 catalogue = root / "halation/catalog/wallhaven-catalog.json"
