@@ -23,14 +23,14 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "PERSONAL TV"
+            text = "VEYLORA"
             textSize = 32f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
 
         val subtitle = TextView(this).apply {
-            text = "Launcher foundation · v0.1.0"
+            text = "Android TV launcher · v0.1.0"
             textSize = 16f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
