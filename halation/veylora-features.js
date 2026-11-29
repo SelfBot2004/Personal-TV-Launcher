@@ -5,6 +5,7 @@
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let catalogue=[], active=false, focusIndex=0, tab='library';
+  let weatherState={status:'idle'}, weatherRequest=0;
   const HOTKEYS={183:{label:'RED',name:'SmartTube',packageName:'com.teamsmart.videomanager.tv'},184:{label:'GREEN',name:'Live TV',liveTv:true},186:{label:'BLUE',name:'Stremio',packageName:'com.stremio.one'}};
   let toastTimer=null;
   function notify(message){let n=$('veyloraHotkeyToast');if(!n){n=document.createElement('div');n.id='veyloraHotkeyToast';n.className='veylora-hotkey-toast';document.body.appendChild(n)}n.textContent=message;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2200)}
@@ -70,14 +71,67 @@
       <article class="vp-item"><div class="vp-kind">LAUNCHER</div><strong>Refresh Veylora</strong><button data-action="refresh">REFRESH VIEW</button></article>
     </div><p class="vp-note">Wi-Fi, display and sound controls remain in Android's own settings, so Veylora does not replace or interfere with system controls.</p>`;
   }
+  function weatherDescription(code){
+    const labels={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',
+      51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Heavy freezing drizzle',
+      61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',
+      71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Showers',
+      82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',
+      96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'};
+    return labels[Number(code)]||'Conditions unavailable';
+  }
+  function renderLocalContent(){
+    const w=weatherState;
+    let weatherMarkup='';
+    if(w.status==='ready'){
+      weatherMarkup='<strong>'+Math.round(w.temperature)+'°C · '+esc(weatherDescription(w.code))+'</strong>'+
+        '<span class="vp-note">Feels like '+Math.round(w.feelsLike)+'°C · Wind '+Math.round(w.wind)+' km/h · Humidity '+Math.round(w.humidity)+'%</span>'+
+        '<span class="vp-note">Updated '+esc(w.updated)+' · Open-Meteo</span>';
+    }else if(w.status==='loading'){
+      weatherMarkup='<strong>Getting current conditions…</strong><span class="vp-note">Scunthorpe · Open-Meteo</span>';
+    }else{
+      weatherMarkup='<strong>Weather unavailable</strong><span class="vp-note">Check the TV internet connection and try again.</span>';
+    }
+    content.innerHTML='<div class="vp-grid vp-controls">'+
+      '<article class="vp-item"><div class="vp-kind">SCUNTHORPE WEATHER</div>'+weatherMarkup+'<button data-action="weather-refresh">REFRESH WEATHER</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">SERVICE 4 · BUS ROUTE</div><strong>Scunthorpe Bus Station ↔ Humberside Airport</strong>'+
+        '<span class="vp-note">Via Old Brumby, Ashby, Ashby Turn, Lakeside, Brigg, Broughton, Wressle, Castlethorpe, Silversides, Wrawby, Barnetby Le Wold and Melton Ross.</span>'+
+        '<span class="vp-note">North Lincolnshire Council lists this route as operating seven days a week. Check live service changes before travel.</span>'+
+        '<button data-action="bus-live">OPEN LIVE BUS TIMES</button><button data-action="bus-map">OPEN OFFICIAL ROUTE MAP</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">LOCAL NEWS</div><strong>Scunthorpe and North Lincolnshire</strong>'+
+        '<span class="vp-note">Open the council latest local news. Headlines are not copied into Veylora.</span>'+
+        '<button data-action="local-news">OPEN LOCAL NEWS</button></article>'+
+      '<article class="vp-item"><div class="vp-kind">ROADWATCH</div><strong>Official highways updates</strong>'+
+        '<span class="vp-note">Council highways notices and road improvement updates. This is not a live incident feed.</span>'+
+        '<button data-action="highways">OPEN HIGHWAYS UPDATES</button></article>'+
+      '</div><p class="vp-note">Weather source: Open-Meteo. Bus route and service information: North Lincolnshire Council. Confirm current departures and disruption notices with the operator.</p>';
+  }
+  async function loadLocalWeather(force=false){
+    if(!force&&(weatherState.status==='loading'||(weatherState.status==='ready'&&Date.now()-weatherState.fetchedAt<30*60*1000)))return;
+    const request=++weatherRequest;
+    weatherState={status:'loading'};
+    if(tab==='local')renderLocalContent();
+    const url='https://api.open-meteo.com/v1/forecast?latitude=53.5886&longitude=-0.6544&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Europe%2FLondon&forecast_days=1';
+    try{
+      const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
+      if(!response.ok)throw new Error('Weather request failed');
+      const data=await response.json();
+      const c=data.current;
+      if(!c||!Number.isFinite(Number(c.temperature_2m)))throw new Error('Weather data incomplete');
+      if(request!==weatherRequest)return;
+      weatherState={status:'ready',temperature:Number(c.temperature_2m),feelsLike:Number(c.apparent_temperature),
+        humidity:Number(c.relative_humidity_2m),wind:Number(c.wind_speed_10m),code:Number(c.weather_code),
+        updated:String(c.time||'').replace('T',' '),fetchedAt:Date.now()};
+    }catch(_){
+      if(request!==weatherRequest)return;
+      weatherState={status:'error'};
+    }
+    if(tab==='local'&&active)renderLocalContent();
+  }
   function renderLocal(){
     $('vpTitle').textContent='Local hub';
-    content.innerHTML=`<div class="vp-grid vp-controls">
-      <article class="vp-item"><div class="vp-kind">LOCAL TRANSPORT</div><strong>Number 4 bus</strong><span class="vp-note">Scunthorpe and the Wrawby / Brigg area</span><span class="vp-note">Live departures are not connected yet.</span></article>
-      <article class="vp-item"><div class="vp-kind">ROADWATCH</div><strong>Route conditions</strong><span class="vp-note">A route map and recent incident reports will appear here when a verified data source is connected.</span></article>
-      <article class="vp-item"><div class="vp-kind">LOCAL NEWS</div><strong>Scunthorpe and North Lincolnshire</strong><span class="vp-note">Local headlines feed is not connected yet.</span></article>
-      <article class="vp-item"><div class="vp-kind">LOCAL WEATHER</div><strong>Weather at a glance</strong><span class="vp-note">Uses the launcher's weather provider when available.</span></article>
-    </div><p class="vp-note">Local information stays optional and out of the way on the Veylora homepage.</p>`;
+    renderLocalContent();
+    loadLocalWeather(false);
   }
   function renderAppearance(){
     $('vpTitle').textContent='Appearance';
@@ -135,8 +189,13 @@
     if(name==='filter')w?.setTypeFilter?.(({all:'film',film:'tv',tv:'all'})[w.getState?.().filter||'all']);
     if(name==='style')w?.setStyleFilter?.(w.getState?.().style==='cinematic'?'all':'cinematic');
     if(name==='purity'){const ok=w?.togglePurityMode?.();notify(ok===false?'Add a Wallhaven API key in Wallpaper settings first':(w?.getState?.().purity==='nsfw'?'NSFW ONLY':'SFW ONLY'));}
-    if(name==='save-api-key'){const input=$('vpWallhavenKey');const ok=w?.setApiKey?.(input?.value||'');if(ok){if(input)input.value='';notify('Wallhaven API key saved on this TV');}else notify('Could not save API key');}
+    if(name==='save-api-key'){const input=$('vpWallhavenKey');const ok=w?.setApiKey?.(input?.value||'');if(ok){if(input)input.value='';notify('Wallhaven API key saved securely on this TV');}else notify('Could not save API key');}
     if(name==='settings')window.NATIVE?.openSettings?.();
+    if(name==='weather-refresh')loadLocalWeather(true);
+    if(name==='bus-live')window.NATIVE?.openExternalUrl?.('https://northlincsbus.r2p.com/');
+    if(name==='bus-map')window.NATIVE?.openExternalUrl?.('https://www.northlincs.gov.uk/roads-paths-and-transport/public-transport-and-amenities/bus-services-and-information/bus-service-maps/');
+    if(name==='local-news')window.NATIVE?.openExternalUrl?.('https://www.northlincs.gov.uk/news/tag/scunthorpe/');
+    if(name==='highways')window.NATIVE?.openExternalUrl?.('https://www.northlincs.gov.uk/news/tag/highways/');
     if(name==='clear-index')w?.clearIndex?.();
     if(name==='motion'){const next=!document.documentElement.classList.contains('veylora-reduced-motion');document.documentElement.classList.toggle('veylora-reduced-motion',next);try{localStorage.setItem('veylora-reduced-motion',next?'1':'0')}catch(_){}}
     if(name==='refresh')location.reload();
