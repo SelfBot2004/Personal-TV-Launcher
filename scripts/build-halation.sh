@@ -93,6 +93,12 @@ features = root / "halation/veylora-features.js"
 (upstream / "app/src/main/assets/www/veylora-features.js").write_bytes(features.read_bytes())
 PY
 
+# Keep the TV and phone editions on the same catalogue and Veylora visual system.
+mkdir -p "$ROOT/app/src/main/assets"
+cp "$ROOT/halation/catalog/wallhaven-catalog.json" "$ROOT/app/src/main/assets/wallhaven-catalog.json"
+cp "$ROOT/halation/veylora-features.css" "$UPSTREAM/app/src/main/assets/www/veylora-features.css"
+cp "$ROOT/halation/veylora-home.css" "$UPSTREAM/app/src/main/assets/www/halation.css"
+
 cat > "$UPSTREAM/app/src/main/assets/www/veylora-features.css" <<'CSS'
 /* Veylora's additional library and controls panel */
 .vpanel{position:fixed;inset:0;z-index:1000;color:#eef4f7;font-family:inherit}
