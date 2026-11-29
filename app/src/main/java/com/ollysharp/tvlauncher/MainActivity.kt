@@ -92,7 +92,7 @@ private fun VeyloraApp(catalogue: List<MediaTitle>, initialSaved: Set<String>, i
  }) { padding ->
   Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF10232E), Night, Night))).padding(padding)) {
    when (tab) {
-    MobileTab.Home -> HomeScreen(saved.size, catalogue.size, { tab = MobileTab.Browse }, { tab = MobileTab.Library })
+    MobileTab.Home -> HomeScreen(saved.size, catalogue.size, { tab = MobileTab.Browse }, { tab = MobileTab.Library }, { tab = MobileTab.Notes })
     MobileTab.Browse -> BrowseScreen(catalogue, saved.toSet(), ::toggle)
     MobileTab.Library -> LibraryScreen(catalogue.filter { saved.contains(it.title) }, ::toggle, { tab = MobileTab.Browse })
     MobileTab.Notes -> NotesScreen(noteText) { noteText = it; persistNote(it) }
@@ -103,30 +103,31 @@ private fun VeyloraApp(catalogue: List<MediaTitle>, initialSaved: Set<String>, i
 }
 
 @Composable
-private fun HomeScreen(savedCount: Int, catalogueCount: Int, browse: () -> Unit, library: () -> Unit) {
+private fun HomeScreen(savedCount: Int, catalogueCount: Int, browse: () -> Unit, library: () -> Unit, notes: () -> Unit) {
  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
    Text("VEYLORA", color = Cyan, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
    Text("MOBILE", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
   }
   Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-   Text("Your next favourite.", color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Bold)
-   Text("A calmer place for films and series.", color = Muted, fontSize = 14.sp)
+   Text("Your space.", color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Bold)
+   Text("Media and useful tools, in one place.", color = Muted, fontSize = 14.sp)
   }
   Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF182638)), shape = RoundedCornerShape(26.dp)) {
    Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B4350), Color(0xFF111925)))).padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(13.dp)) {
-    Text("PERSONAL MEDIA SPACE", color = Cyan, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-    Text("Keep your films and series together.", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-    Text(catalogueCount.toString() + " catalogue titles · " + savedCount + " saved", color = Color(0xFFB8C8D2), fontSize = 13.sp)
-    Button(onClick = browse) { Text("Explore catalogue") }
+    Text("EVERYDAY HUB", color = Cyan, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+    Text("A few useful things, ready when you need them.", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+    Text(catalogueCount.toString() + " media titles · " + savedCount + " saved · notes stay on this phone", color = Color(0xFFB8C8D2), fontSize = 13.sp)
+    Button(onClick = notes) { Text("Open quick notes") }
    }
   }
   Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
    ActionCard("⌕", "Discover", "Browse films and TV", browse, Modifier.weight(1f))
    ActionCard("☆", "Your library", savedCount.toString() + " saved titles", library, Modifier.weight(1f))
   }
-  Text("Veylora organises your media list. It does not stream or play films.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+  ActionCard("✎", "Quick notes", "Private, offline scratchpad", notes, Modifier.fillMaxWidth())
+  Text("Veylora is a utility and media hub. It does not stream films or replace your Android Home screen.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
  }
 }
 
