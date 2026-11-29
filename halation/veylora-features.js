@@ -5,12 +5,17 @@
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let catalogue=[], active=false, focusIndex=0, tab='library';
-  const HOTKEYS={183:{label:'RED',name:'SmartTube',packageName:'com.teamsmart.videomanager.tv'},184:{label:'GREEN',name:'Live TV',packageName:null},186:{label:'BLUE',name:'Stremio',packageName:'com.stremio.one'}};
+  const HOTKEYS={183:{label:'RED',name:'SmartTube',packageName:'com.teamsmart.videomanager.tv'},184:{label:'GREEN',name:'Live TV',liveTv:true},186:{label:'BLUE',name:'Stremio',packageName:'com.stremio.one'}};
   let toastTimer=null;
   function notify(message){let n=$('veyloraHotkeyToast');if(!n){n=document.createElement('div');n.id='veyloraHotkeyToast';n.className='veylora-hotkey-toast';document.body.appendChild(n)}n.textContent=message;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2200)}
-  function launchHotkey(code){const item=HOTKEYS[code];if(!item)return false;if(item.tab){open(item.tab);return true}const bridge=window.NATIVE;if(typeof bridge?.launchApp==='function'){try{bridge.launchApp(item.packageName||'com.google.android.tvlauncher');return true}catch(_){}}
+  function launchHotkey(code){
+    const item=HOTKEYS[code];if(!item)return false;
+    if(item.tab){open(item.tab);return true}
+    const bridge=window.NATIVE;
+    if(item.liveTv&&typeof bridge?.openLiveTv==='function'){try{bridge.openLiveTv();return true}catch(_){}}
+    if(item.packageName&&typeof bridge?.launch==='function'){try{bridge.launch(item.packageName);return true}catch(_){}}
     if(item.packageName){const url='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LEANBACK_LAUNCHER;package='+item.packageName+';end';try{location.href=url;return true}catch(_){}}
-    notify(item.name+' shortcut needs the TV app package to be configured');return true;
+    notify(item.name+' shortcut is unavailable on this device');return true;
   }
   const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(_){return[]}};
   const write=x=>{try{localStorage.setItem(STORE,JSON.stringify(x))}catch(_){}};
