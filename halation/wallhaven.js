@@ -6,7 +6,7 @@
   'use strict';
 
   const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
-  const CACHE_KEY = 'veylora-wallhaven-metadata-v3';
+  const CACHE_KEY = 'veylora-wallhaven-metadata-v4';
   const API_KEY_STORAGE = 'veylora-wallhaven-api-key';
   const MAX_CACHED_IMAGES = 1800;
   const MAX_PAGES_PER_TITLE = 100;
@@ -30,13 +30,16 @@
   let scannedTitles = 0;
   let scanInProgress = false;
   let scanErrors = 0;
+  let scanGeneration = 0;
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const unique = items => [...new Map(items.map(item => [item.id, item])).values()];
 
+  function cacheStorageKey() { return CACHE_KEY + '-' + purityMode + '-' + styleFilter; }
+
   function readCache() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY + '-' + purityMode) || '{}');
+      const parsed = JSON.parse(localStorage.getItem(cacheStorageKey()) || '{}');
       if (parsed.version !== 1 || !parsed.groups) return;
       for (const [title, images] of Object.entries(parsed.groups)) {
         if (Array.isArray(images)) groups.set(title, unique(images).slice(0, MAX_CACHED_IMAGES));
@@ -56,7 +59,7 @@
         if (keep.length) data[title] = keep;
         remaining -= keep.length;
       }
-      localStorage.setItem(CACHE_KEY + '-' + purityMode, JSON.stringify({ version: 1, groups: data }));
+      localStorage.setItem(cacheStorageKey(), JSON.stringify({ version: 1, groups: data }));
     } catch (_) {
       // Storage can be unavailable or full; live rotation still works for this session.
     }
@@ -127,22 +130,26 @@
     if (!current.length && merged.length) showNext();
   }
 
-  async function scanTitle(title) {
+  async function scanTitle(title, generation) {
     let page = 1;
     let lastPage = 1;
     do {
+      if (generation !== scanGeneration) return;
       try {
         const payload = await requestPage(title, page);
+        if (generation !== scanGeneration) return;
         if (!payload || !Array.isArray(payload.data)) break;
         addResults(title, payload.data);
         lastPage = Math.max(1, Math.min(MAX_PAGES_PER_TITLE, Number(payload.meta && payload.meta.last_page) || 1));
         page++;
         if (page % 5 === 0) saveCache();
       } catch (_) {
+        if (generation !== scanGeneration) return;
         scanErrors++;
         break; // Keep cached/previously fetched results and continue with the next title.
       }
-    } while (page <= lastPage);
+    } while (page <= lastPage && generation === scanGeneration);
+    if (generation !== scanGeneration) return;
     scannedTitles++;
     saveCache();
   }
@@ -150,19 +157,20 @@
   async function scanCatalogue() {
     if (scanStarted) return;
     scanStarted = true;
+    const generation = ++scanGeneration;
     scanInProgress = true;
     scannedTitles = 0;
     scanErrors = 0;
     // A small worker pool keeps the API responsive and avoids a burst of requests.
     let cursor = 0;
     const workers = Array.from({ length: 2 }, async () => {
-      while (cursor < catalogue.titles.length) {
+      while (cursor < catalogue.titles.length && generation === scanGeneration) {
         const title = catalogue.titles[cursor++];
-        await scanTitle(title);
+        await scanTitle(title, generation);
       }
     });
     await Promise.all(workers);
-    scanInProgress = false;
+    if (generation === scanGeneration) scanInProgress = false;
   }
 
   function allGroups() {
@@ -299,11 +307,13 @@
     };
   }
   function clearIndex() {
+    scanGeneration++;
+    scanInProgress = false;
     groups.clear();
     scannedTitles = 0;
     scanErrors = 0;
     scanStarted = false;
-    try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+    try { localStorage.removeItem(cacheStorageKey()); } catch (_) {}
     if (catalogue) scanCatalogue();
   }
   window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, setStyleFilter, setPurityMode, togglePurityMode, setApiKey, getState, clearIndex };
