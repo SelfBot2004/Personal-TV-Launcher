@@ -23,7 +23,7 @@ The visual direction is deliberately restrained: the artwork should do most of t
 
 ## Wallpaper catalogue
 
-The catalogue currently contains **121 films and 27 television series**. The selected titles and Wallhaven search settings are recorded in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json). The TV build now includes a progressive Wallhaven engine: it searches each title, follows result pagination, caches wallpaper metadata, and crossfades randomly selected 4K images into the full-screen background on a 15-minute interval.
+The catalogue currently contains **121 films and 27 television series**. The selected titles and Wallhaven search settings are recorded in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json). The TV build includes a progressive Wallhaven engine and a Veylora controls panel. The panel searches the film/TV catalogue, lets you save titles to a local library, shows recently added saved titles, and provides wallpaper rotation/filter controls plus Android quick-settings access. Wallpaper metadata is cached and images crossfade into the full-screen background.
 
 The intended search policy is:
 
@@ -99,7 +99,7 @@ Its APK is produced under `app/build/outputs/apk/debug/`. The two editions use d
 - [ ] Implement Wallhaven API search and pagination for every catalogue title.
 - [ ] Implement metadata persistence, deduplication and progressive image downloads.
 - [ ] Implement cache management and 15-minute shuffled wallpaper rotation.
-- [ ] Test D-pad behaviour, app launching, HDMI inputs, sleep/wake and performance on the Digihome TV.
+- [ ] Test the new library panel, wallpaper controls, D-pad behaviour, app launching, HDMI inputs, sleep/wake and performance on the Digihome TV.
 - [ ] Finish and test mobile-specific navigation and features beyond the initial app shell.
 - [ ] Produce and test release APKs on the target television and phone.
 
