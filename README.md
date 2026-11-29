@@ -1,6 +1,6 @@
 # Veylora
 
-**A cinematic home screen for Android TV, with a native Android companion.**
+**A cinematic Android TV launcher and an independent all-in-one Android mobile hub.**
 
 Veylora is an artwork-first launcher project for Android TV. It is designed to make the television feel like a personal cinematic space: full-screen, focused artwork; a calm, organised home screen; familiar apps; and navigation that feels natural with a TV remote.
 
@@ -9,7 +9,7 @@ The visual direction takes cues from the clarity and organisation of launchers s
 Veylora is being developed as two separate Android applications:
 
 - **Veylora TV** — a remote-friendly Android TV launcher, currently based on the open-source [Home Deck](https://github.com/glidiandev/home-deck) project by Glidian.
-- **Veylora Mobile** — a separate native Kotlin and Jetpack Compose companion app for browsing the shared film and television catalogue and maintaining a personal saved library.
+- **Veylora Mobile** — a separate native Kotlin and Jetpack Compose all-in-one hub planned to combine TV control and viewing, secure file transfer, a labelled CRT/video-effects studio, media tools and practical phone utilities.
 
 Veylora is an independent project and is not an official Home Deck release.
 
@@ -21,7 +21,7 @@ Veylora is an independent project and is not an official Home Deck release.
 - A curated film and television wallpaper catalogue, with progressive discovery and rotation.
 - A personal saved-media library that stays separate from watch history and streaming services.
 - A discreet Local Hub for Scunthorpe and North Lincolnshire information, including the Number 4 bus and an optional route-conditions view.
-- A companion phone app that does not replace the Android Home screen or take over the Home button.
+- An independent all-in-one phone hub with TV remote, optional TV viewing, secure file transfer, media tools, CRT/video effects and practical utilities; it does not replace the Android Home screen or take over the Home button.
 - A full-screen-sized Android home-screen remote widget, so TV controls are available without opening the companion app.
 
 Veylora is a launcher and media organiser, not a streaming service. It does not provide films or television episodes.
@@ -38,8 +38,8 @@ The project is under active development on the `halation/home-deck-foundation` b
 | Wallpaper engine | Wallhaven search, pagination, metadata caching and rotation code is integrated; live API behaviour and long-running TV performance still need device testing |
 | Media library | TV-side local library controls are present; the phone edition has a native catalogue browser and saved list |
 | Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
-| Mobile | The WebView prototype has been replaced in development by a native Compose implementation; build and device validation are pending |
-| Phone remote | Planned: a resizable, full-screen-sized home-screen widget with a D-pad, OK, Back, Home, volume and playback controls. Authenticated TV pairing and command transport are not implemented yet |
+| Mobile | Native Compose scaffold exists; independent all-in-one hub architecture is planned in [docs/MOBILE-HUB-PLAN.md](docs/MOBILE-HUB-PLAN.md) |
+| Phone remote, TV view and file transfer | Planned: authenticated pairing and a shared transport for remote commands, optional TV screen viewing and file transfer. TV receiver and transport are not implemented yet |
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
 
@@ -153,7 +153,7 @@ The two editions have separate application IDs and can be installed side by side
 3. **Apps and navigation** — app tiles, favourites, app drawer, organisation and reliable launch behaviour.
 4. **Wallpapers and media library** — API pagination, metadata cache, image loading, rotation, filters and local library refinement.
 5. **Veylora features and Local Hub** — Control Centre, personalisation, homepage layout controls, local bus/news/weather information and optional RoadWatch.
-6. **Native mobile companion and remote** — catalogue browsing, saved titles, search, touch navigation, settings and a full-screen-sized Android home-screen remote widget. The widget should use the same authenticated local-network pairing as the in-app remote, show connection state, and provide a D-pad, OK, Back, Home, volume, mute and playback controls.
+6. **All-in-one native mobile hub** — independent mobile dashboard, authenticated TV remote and full-size widget, optional TV screen viewing, secure phone↔TV file transfer, media tools, an Effects Studio with clearly labelled CRT/VHS/film/glitch/colour effects, and useful utilities. See [the mobile hub plan](docs/MOBILE-HUB-PLAN.md).
 7. **Testing and refinement** — target TV, phone, fresh installs, upgrades, offline use, performance and crashes.
 8. **Final release** — branding, licensing, release builds, installation checks and published APKs.
 
