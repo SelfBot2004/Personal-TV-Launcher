@@ -32,7 +32,7 @@ text = text.replace("api.github.com/repos/glidiandev/home-deck/releases/latest",
 text = text.replace("glidian.dev/home-deck", "github.com/SelfBot2004/Personal-TV-Launcher")
 text = text.replace("glidian.dev", "HALATION")
 text = text.replace("Home Deck", "Halation")
-link = '<link rel="stylesheet" href="halation.css">\\n'
+link = '<link rel="stylesheet" href="halation.css">' + chr(10)
 if "halation.css" not in text:
     text = text.replace("</head>", link + "</head>", 1)
 page.write_text(text, encoding="utf-8")
