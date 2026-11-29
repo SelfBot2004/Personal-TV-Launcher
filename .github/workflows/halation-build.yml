@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A newer push supersedes an older build of the same development branch.
+concurrency:
+  group: veylora-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     runs-on: ubuntu-latest
