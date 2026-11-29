@@ -1,0 +1,11 @@
+/* Veylora's shared visual system: sharp artwork, restrained shading, consistent cyan focus. */
+:root{--acc:#5ef6ff;--acc-rgb:94,246,255;--acc-dim:#56a3a2}
+.brand__mark{letter-spacing:.075em;text-shadow:0 0 18px rgba(94,246,255,.22)}
+.wallhaven-layer{position:absolute;inset:0;z-index:-1;opacity:0;pointer-events:none;background-color:#07090f;background-position:center;background-repeat:no-repeat;background-size:cover;transition:opacity 1100ms ease;will-change:opacity;filter:none}
+.wallhaven-layer.is-visible{opacity:1}
+.tiles--apps{column-gap:18px;row-gap:18px}
+.art{border-radius:18px}
+.art img{border-radius:18px;object-fit:contain;background:rgba(8,12,19,.32);outline:1px solid rgba(255,255,255,.1);outline-offset:-1px}
+.art.is-focus img{opacity:1;filter:drop-shadow(0 0 16px rgba(94,246,255,.30))}
+.veylora-local-strip{box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){.wallhaven-layer{transition:none}}
