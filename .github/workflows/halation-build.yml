@@ -1,0 +1,41 @@
+name: Halation Android build
+
+on:
+  push:
+    branches:
+      - halation/home-deck-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Halation and Home Deck
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build Halation debug APK
+        run: ./scripts/build-halation.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: halation-debug-apk
+          path: third_party/home-deck/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
