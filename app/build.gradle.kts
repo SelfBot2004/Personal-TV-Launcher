@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ollysharp.veylora.mobile"
+    namespace = "com.ollysharp.tvlauncher"
     compileSdk = 35
 
     compileOptions {
