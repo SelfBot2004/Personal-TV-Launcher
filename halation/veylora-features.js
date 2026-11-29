@@ -171,7 +171,39 @@
     focusIndex=0;focusCurrent();
   }
   function focusables(){return [...root.querySelectorAll('button:not([disabled]),input')].filter(x=>!x.closest('[hidden]'))}
-  function focusCurrent(){const a=focusables();if(!a.length)return;focusIndex=Math.max(0,Math.min(focusIndex,a.length-1));a.forEach(x=>x.classList.remove('vp-focus'));a[focusIndex].classList.add('vp-focus');if(a[focusIndex]===search)search.focus();if(a[focusIndex]!==search)a[focusIndex].scrollIntoView({block:'nearest',inline:'nearest'});}
+  function focusCurrent(){
+    const a=focusables();if(!a.length)return;
+    focusIndex=Math.max(0,Math.min(focusIndex,a.length-1));
+    a.forEach(x=>x.classList.remove('vp-focus'));
+    const current=a[focusIndex];current.classList.add('vp-focus');
+    if(current!==document.activeElement)current.focus({preventScroll:true});
+    current.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  function movePanelFocus(key){
+    const a=focusables(),current=a[focusIndex];if(!current||a.length<2)return;
+    const r=current.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let best=null,bestScore=Infinity;
+    for(const el of a){
+      if(el===current)continue;
+      const q=el.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+      const main=key==='ArrowLeft'?-dx:key==='ArrowRight'?dx:key==='ArrowUp'?-dy:dy;
+      const cross=key==='ArrowLeft'||key==='ArrowRight'?dy:dx;
+      if(main<=2)continue;
+      const score=main+Math.abs(cross)*2.4;
+      if(score<bestScore){best=el;bestScore=score;}
+    }
+    if(!best){
+      best=a.reduce((chosen,el)=>{
+        if(el===current)return chosen;
+        const q=el.getBoundingClientRect();
+        const v=key==='ArrowLeft'?q.left:key==='ArrowRight'?-q.right:key==='ArrowUp'?q.top:-q.bottom;
+        const c=chosen&&chosen.getBoundingClientRect();
+        const cv=!c?Infinity:(key==='ArrowLeft'?c.left:key==='ArrowRight'?-c.right:key==='ArrowUp'?c.top:-c.bottom);
+        return v<cv?el:chosen;
+      },null);
+    }
+    if(best){focusIndex=a.indexOf(best);focusCurrent();}
+  }
   function open(nextTab='library'){active=true;root.hidden=false;tab=nextTab;filter='all';search.value='';render();focusIndex=1;focusCurrent();}
   function renderMediaCentre(){
     $('vpTitle').textContent='Media centre';
@@ -230,11 +262,10 @@
     const k=e.key;
     if(k==='Escape'||k==='Backspace'){e.preventDefault();e.stopImmediatePropagation();close();return}
     if(k==='ArrowDown'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowLeft'){
-      e.preventDefault();e.stopImmediatePropagation();
-      const a=focusables();if(!a.length)return;
       if(document.activeElement===search&&k==='ArrowLeft'&&search.selectionStart>0)return;
-      if(k==='ArrowDown'||k==='ArrowRight')focusIndex=(focusIndex+1)%a.length;else focusIndex=(focusIndex-1+a.length)%a.length;
-      focusCurrent();return;
+      if(document.activeElement===search&&k==='ArrowRight'&&search.selectionEnd<search.value.length)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      movePanelFocus(k);return;
     }
     if(k==='Enter'&&document.activeElement!==search){e.preventDefault();e.stopImmediatePropagation();focusables()[focusIndex]?.click()}
     else if(k==='Enter'&&document.activeElement===search){e.stopImmediatePropagation()}
