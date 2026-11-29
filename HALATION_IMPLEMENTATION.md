@@ -86,6 +86,14 @@ The mobile app does not stream media or sync watch progress. Build and test on t
 
 The Veylora TV feature layer recognises Android TV coloured programme key codes (PROG_RED 183, PROG_GREEN 184, PROG_YELLOW 185, PROG_BLUE 186): red is assigned to SmartTube, blue to Stremio, green to Live TV, and yellow opens the Veylora Media Centre tab. The Media Centre tab links to the saved library, catalogue, wallpapers, Local Hub and appearance controls. App launch uses the optional native `NATIVE.launchApp` bridge when present and a package-targeted Android intent fallback for apps with known package IDs. Live TV package identification and actual CT-8555 key delivery still need confirmation on the target television; do not mark the shortcuts device-verified until tested. The phone remote / Wi-Fi pairing remains a follow-on feature, with authenticated local-network pairing required.
 
+## Android home-screen remote widget
+
+The mobile companion should provide a resizable, full-screen-sized Android home-screen widget (targeting approximately a 4 × 5 launcher footprint, while allowing launcher resizing). It should be a dedicated remote surface rather than a decorative app shortcut. Planned controls: D-pad with central OK, Back, Home, Menu, volume up/down/mute, and playback controls. Show a persistent, honest connection state (paired / connecting / offline); do not make controls appear operational before a TV connection exists.
+
+The widget and in-app remote must share one authenticated local-network pairing and command transport. Pairing should be initiated in the phone app (QR code or short PIN), use a per-device secret, and avoid an unauthenticated open control port. The widget should reconnect gracefully, provide clear feedback when the TV is unreachable, and avoid requiring the companion app to remain visibly open. Investigate Android AppWidget / Jetpack Glance support and background-execution limits before choosing the final implementation. The TV-side receiver/transport must be identified and validated for the Digihome Android TV 11 device; do not assume generic Android TV remote protocols are available.
+
+Widget is a planned feature, not yet implemented or device-tested.
+
 ## Build and validation
 
 - JDK 17 and Android SDK platforms 34 / 35.
