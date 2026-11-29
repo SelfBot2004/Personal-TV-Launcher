@@ -24,7 +24,6 @@
   let typeFilter = 'all';
   let styleFilter = 'cinematic';
   let purityMode = 'sfw';
-  let requestQueue = [];
   let lastRequestAt = 0;
   let requestGate = Promise.resolve();
   let scannedTitles = 0;
@@ -90,9 +89,10 @@
     let lastError;
     for (let attempt = 0; attempt < RETRY_LIMIT; attempt++) {
       try {
+        const apiKey = getApiKey();
         const response = await fetch(catalogue.endpoint + '?' + params.toString(), {
           method: 'GET',
-          headers: Object.assign({ Accept: 'application/json' }, getApiKey() ? { 'X-API-Key': getApiKey() } : {}),
+          headers: Object.assign({ Accept: 'application/json' }, apiKey ? { 'X-API-Key': apiKey } : {}),
           cache: 'no-store'
         });
         if (response.status === 429 || response.status >= 500) {
@@ -201,9 +201,8 @@
     const [title, images] = eligible[Math.floor(Math.random() * eligible.length)];
     if (!images.length) return null;
     const previous = layers[activeLayer] && layers[activeLayer].dataset.wallhavenId;
-    let choices = images;
-    if (images.length > 1) choices = images.filter(item => item.id !== previous);
-    choices = choices.filter(item => typeFilter === 'all' || item.type === typeFilter);
+    let choices = images.filter(item => typeFilter === 'all' || item.type === typeFilter);
+    if (choices.length > 1) choices = choices.filter(item => item.id !== previous);
     const image = choices[Math.floor(Math.random() * choices.length)];
     return image ? { ...image, group: title } : null;
   }
