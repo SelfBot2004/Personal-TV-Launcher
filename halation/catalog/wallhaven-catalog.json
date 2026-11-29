@@ -177,6 +177,11 @@
       "type": "tv",
       "title": "South Park",
       "query": "South Park"
+    },
+    {
+      "type": "tv",
+      "title": "The Orville",
+      "query": "The Orville"
     }
   ]
 }
