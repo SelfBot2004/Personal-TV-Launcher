@@ -43,6 +43,7 @@ jobs:
           node --check halation/wallhaven.js
           node --check halation/veylora-features.js
           node --check halation/native.js
+          node scripts/test-wallhaven.js
           python3 scripts/validate-catalog.py
 
       - name: Build Veylora TV APK
