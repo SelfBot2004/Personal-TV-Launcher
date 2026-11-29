@@ -138,6 +138,32 @@ if "public String wallhavenApiKey()" not in bridge_text:
     if method_anchor not in bridge_text:
         raise SystemExit("Bridge method anchor changed")
     bridge_text = bridge_text.replace(method_anchor, secure_methods + method_anchor, 1)
+
+external_method = """
+    // Opens only verified public information sources used by the Local Hub.
+    @JavascriptInterface
+    public boolean openExternalUrl(String value) {
+        try {
+            Uri uri = Uri.parse(value);
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) return false;
+            Set<String> allowed = new HashSet<>(Arrays.asList(
+                    "www.northlincs.gov.uk", "northlincs.gov.uk",
+                    "northlincsbus.r2p.com", "www.traveline.info", "traveline.info",
+                    "hornsbytravel.co.uk", "www.hornsbytravel.co.uk"));
+            if (!allowed.contains(host.toLowerCase(Locale.ROOT))) return false;
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException | IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+
+"""
+if "public boolean openExternalUrl(" not in bridge_text:
+    bridge_text = bridge_text.replace("    // ---------------------------------------------------------------- apps\n", external_method + "    // ---------------------------------------------------------------- apps\n", 1)
 bridge.write_text(bridge_text, encoding="utf-8")
 
 
