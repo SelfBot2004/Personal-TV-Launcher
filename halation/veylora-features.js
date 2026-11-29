@@ -61,7 +61,7 @@
     focusIndex=0;focusCurrent();
   }
   function focusables(){return [...root.querySelectorAll('button:not([disabled]),input')].filter(x=>!x.closest('[hidden]'))}
-  function focusCurrent(){const a=focusables();if(!a.length)return;focusIndex=Math.max(0,Math.min(focusIndex,a.length-1));a.forEach(x=>x.classList.remove('vp-focus'));a[focusIndex].classList.add('vp-focus');if(a[focusIndex]!==search)a[focusIndex].scrollIntoView({block:'nearest',inline:'nearest'});}
+  function focusCurrent(){const a=focusables();if(!a.length)return;focusIndex=Math.max(0,Math.min(focusIndex,a.length-1));a.forEach(x=>x.classList.remove('vp-focus'));a[focusIndex].classList.add('vp-focus');if(a[focusIndex]===search)search.focus();if(a[focusIndex]!==search)a[focusIndex].scrollIntoView({block:'nearest',inline:'nearest'});}
   function open(){active=true;root.hidden=false;tab='library';filter='all';search.value='';render();focusIndex=1;focusCurrent();}
   function close(){active=false;root.hidden=true;const b=document.querySelector('#veyloraBtn');if(b)window.TV?.focus(b);}
   function action(name){
@@ -85,7 +85,7 @@
   });
   search.addEventListener('input',()=>{if(tab==='library')renderLibrary()});
   root.querySelector('.vpanel__shade').addEventListener('click',close);
-  document.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open()});
+  document.querySelector('.stage')?.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open()});
   document.addEventListener('keydown',e=>{
     if(!active)return;
     const k=e.key;
