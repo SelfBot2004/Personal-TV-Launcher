@@ -82,6 +82,10 @@ The mobile module uses Kotlin and Jetpack Compose. Its current foundation includ
 
 The mobile app does not stream media or sync watch progress. Build and test on the Galaxy A15 before calling the mobile edition complete.
 
+## CT-8555 remote shortcuts and Media Centre
+
+The Veylora TV feature layer recognises Android TV coloured programme key codes (PROG_RED 183, PROG_GREEN 184, PROG_YELLOW 185, PROG_BLUE 186): red is assigned to SmartTube, blue to Stremio, green to Live TV, and yellow opens the Veylora Media Centre tab. The Media Centre tab links to the saved library, catalogue, wallpapers, Local Hub and appearance controls. App launch uses the optional native `NATIVE.launchApp` bridge when present and a package-targeted Android intent fallback for apps with known package IDs. Live TV package identification and actual CT-8555 key delivery still need confirmation on the target television; do not mark the shortcuts device-verified until tested. The phone remote / Wi-Fi pairing remains a follow-on feature, with authenticated local-network pairing required.
+
 ## Build and validation
 
 - JDK 17 and Android SDK platforms 34 / 35.
