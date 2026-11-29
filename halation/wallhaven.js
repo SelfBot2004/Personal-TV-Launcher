@@ -1,0 +1,211 @@
+/* Veylora Wallhaven backdrop engine.
+ * Fetches metadata progressively; images are loaded only when selected, using WebView's HTTP cache.
+ * The catalogue's search filters and 15-minute rotation settings remain the source of truth.
+ */
+(() => {
+  'use strict';
+
+  const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
+  const CACHE_KEY = 'veylora-wallhaven-metadata-v1';
+  const MAX_CACHED_IMAGES = 4000;
+  const MAX_PAGES_PER_TITLE = 100;
+  const REQUEST_GAP_MS = 900;
+  const RETRY_LIMIT = 3;
+
+  let catalogue;
+  let groups = new Map();
+  let layers = [];
+  let activeLayer = 0;
+  let rotationTimer = null;
+  let scanStarted = false;
+  let requestQueue = [];
+  let lastRequestAt = 0;
+
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const unique = items => [...new Map(items.map(item => [item.id, item])).values()];
+
+  function readCache() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+      if (parsed.version !== 1 || !parsed.groups) return;
+      for (const [title, images] of Object.entries(parsed.groups)) {
+        if (Array.isArray(images)) groups.set(title, unique(images).slice(0, MAX_CACHED_IMAGES));
+      }
+    } catch (_) {}
+  }
+
+  function saveCache() {
+    try {
+      let remaining = MAX_CACHED_IMAGES;
+      const data = {};
+      for (const [title, images] of groups) {
+        if (remaining <= 0) break;
+        const keep = images.slice(0, remaining);
+        if (keep.length) data[title] = keep;
+        remaining -= keep.length;
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ version: 1, groups: data }));
+    } catch (_) {
+      // Storage can be unavailable or full; live rotation still works for this session.
+    }
+  }
+
+  async function requestPage(title, page) {
+    const wait = Math.max(0, REQUEST_GAP_MS - (Date.now() - lastRequestAt));
+    if (wait) await sleep(wait);
+    lastRequestAt = Date.now();
+
+    const params = new URLSearchParams({
+      q: title.query,
+      categories: catalogue.defaults.categories,
+      purity: catalogue.defaults.purity,
+      resolutions: catalogue.defaults.resolutions,
+      ratios: catalogue.defaults.ratios,
+      sorting: catalogue.defaults.sorting,
+      page: String(page)
+    });
+    let lastError;
+    for (let attempt = 0; attempt < RETRY_LIMIT; attempt++) {
+      try {
+        const response = await fetch(catalogue.endpoint + '?' + params.toString(), {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+        if (response.status === 429 || response.status >= 500) {
+          const retryAfter = Number(response.headers.get('Retry-After')) || (2 ** attempt) * 2000;
+          await sleep(Math.min(retryAfter, 15000));
+          continue;
+        }
+        if (!response.ok) throw new Error('Wallhaven HTTP ' + response.status);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        if (attempt < RETRY_LIMIT - 1) await sleep((2 ** attempt) * 1200);
+      }
+    }
+    throw lastError || new Error('Wallhaven request failed');
+  }
+
+  function normalise(result, title) {
+    if (!result || !result.id || !result.path) return null;
+    return {
+      id: String(result.id),
+      url: String(result.path),
+      thumb: String(result.thumbs && (result.thumbs.large || result.thumbs.original) || result.path),
+      title: title.title,
+      type: title.type
+    };
+  }
+
+  function addResults(title, results) {
+    const current = groups.get(title.title) || [];
+    const merged = unique(current.concat(results.map(item => normalise(item, title)).filter(Boolean)));
+    groups.set(title.title, merged.slice(0, MAX_CACHED_IMAGES));
+    if (!current.length && merged.length) showNext();
+  }
+
+  async function scanTitle(title) {
+    let page = 1;
+    let lastPage = 1;
+    do {
+      try {
+        const payload = await requestPage(title, page);
+        if (!payload || !Array.isArray(payload.data)) break;
+        addResults(title, payload.data);
+        lastPage = Math.max(1, Math.min(MAX_PAGES_PER_TITLE, Number(payload.meta && payload.meta.last_page) || 1));
+        page++;
+        if (page % 5 === 0) saveCache();
+      } catch (_) {
+        break; // Keep cached/previously fetched results and continue with the next title.
+      }
+    } while (page <= lastPage);
+    saveCache();
+  }
+
+  async function scanCatalogue() {
+    if (scanStarted) return;
+    scanStarted = true;
+    // A small worker pool keeps the API responsive and avoids a burst of requests.
+    let cursor = 0;
+    const workers = Array.from({ length: 2 }, async () => {
+      while (cursor < catalogue.titles.length) {
+        const title = catalogue.titles[cursor++];
+        await scanTitle(title);
+      }
+    });
+    await Promise.all(workers);
+  }
+
+  function allGroups() {
+    return [...groups.entries()].filter(([, images]) => images.length);
+  }
+
+  function pickImage() {
+    const available = allGroups();
+    if (!available.length) return null;
+    const [title, images] = available[Math.floor(Math.random() * available.length)];
+    if (!images.length) return null;
+    const previous = layers[activeLayer] && layers[activeLayer].dataset.wallhavenId;
+    let choices = images;
+    if (images.length > 1) choices = images.filter(item => item.id !== previous);
+    const image = choices[Math.floor(Math.random() * choices.length)];
+    return image ? { ...image, group: title } : null;
+  }
+
+  function showNext() {
+    const image = pickImage();
+    if (!image || !layers.length) return;
+    const nextIndex = 1 - activeLayer;
+    const layer = layers[nextIndex];
+    const preload = new Image();
+    preload.onload = () => {
+      layer.style.backgroundImage =
+        'linear-gradient(90deg, rgba(5,7,14,.82), rgba(5,7,14,.28)), linear-gradient(0deg, rgba(5,7,14,.62), transparent 62%), url("' +
+        image.url.replace(/"/g, '%22') + '")';
+      layer.dataset.wallhavenId = image.id;
+      layer.dataset.wallhavenTitle = image.title;
+      layer.classList.add('is-visible');
+      layers[activeLayer].classList.remove('is-visible');
+      activeLayer = nextIndex;
+      try { localStorage.setItem('veylora-wallhaven-current', JSON.stringify(image)); } catch (_) {}
+    };
+    preload.onerror = () => {};
+    preload.src = image.url;
+  }
+
+  async function start() {
+    const stage = document.querySelector('.stage');
+    if (!stage) return;
+    const ground = stage.querySelector('.ground');
+    if (!ground) return;
+
+    layers = [0, 1].map(index => {
+      const layer = document.createElement('div');
+      layer.className = 'wallhaven-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.dataset.layer = String(index);
+      stage.insertBefore(layer, stage.querySelector('.bg-glow'));
+      return layer;
+    });
+
+    try {
+      const response = await fetch(CATALOGUE_URL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Catalogue unavailable');
+      catalogue = await response.json();
+      if (!catalogue.endpoint || !Array.isArray(catalogue.titles) || !catalogue.defaults) throw new Error('Invalid catalogue');
+    } catch (_) {
+      return;
+    }
+
+    readCache();
+    showNext();
+    rotationTimer = setInterval(
+      showNext,
+      Math.max(1, Number(catalogue.defaults.rotationIntervalMinutes) || 15) * 60000
+    );
+    scanCatalogue();
+  }
+
+  window.WallhavenBackground = { start, rotateNow: showNext };
+})();
