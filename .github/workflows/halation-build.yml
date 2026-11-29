@@ -34,7 +34,7 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build Halation debug APK
-        run: ./scripts/build-halation.sh
+        run: bash ./scripts/build-halation.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
