@@ -1,18 +1,123 @@
-# Personal TV Launcher
+# Cineglint
 
-A lightweight Android TV launcher.
+**A cinematic Android TV home screen built around your apps and the films and series you love.**
 
-## Goals
-- Fast and responsive
-- Minimal memory usage
-- D-pad and remote navigation
-- Favourite applications
-- Clean minimalist interface
-- No advertisements
+Cineglint is a personal Android TV launcher project focused on turning the television's home screen into a clean, remote-friendly cinematic space. The aim is to combine a practical launcher with a rotating 4K backdrop catalogue, while keeping navigation fast and usable from a standard TV remote.
 
-## Target device
-Digihome 50T21UHDA
-Android TV 11
+The project targets a **Digihome 50T21UHDA running Android TV 11**. It is being developed on top of [Home Deck](https://github.com/glidiandev/home-deck), an existing open-source Android TV launcher by **Glidian**. Home Deck provides the starting point for app discovery, favourites, HDMI inputs, D-pad navigation, settings and screensaver behaviour. Cineglint is an independent project and is not an official Home Deck release.
 
-## Development
-Initial project setup.
+> **Development status:** early foundation. The first automated Android debug build has succeeded. The Home Deck source is currently pinned as a Git submodule; the Cineglint branding is applied by the build script. The Wallhaven catalogue configuration exists, but its search, download, cache and timed-rotation engine still needs implementing. See [Current status](#current-status).
+
+## Direction
+
+Cineglint is intended to feel more like a cinematic front end than a conventional grid of app icons:
+
+- Full-screen cinematic artwork, with a restrained cyan accent and subtle glow treatment.
+- Large, legible interface elements designed for a television viewed from across a room.
+- Reliable D-pad and OK/Back navigation.
+- Favourites and installed-app discovery, with quick access to HDMI inputs and TV settings.
+- A configurable wallpaper catalogue for selected films and television series.
+- A lightweight screensaver and sensible performance on modest Android TV hardware.
+
+The visual direction is deliberately restrained: the artwork should do most of the work, while the interface remains readable and responsive.
+
+## Wallpaper catalogue
+
+The initial catalogue contains **24 films and 8 television series**. The selected titles and Wallhaven search settings are recorded in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json).
+
+The intended search policy is:
+
+| Setting | Target |
+|---|---|
+| Source | [Wallhaven](https://wallhaven.cc/) |
+| Results | All available results for each selected title |
+| Resolution | Exact 3840 × 2160 only |
+| Aspect ratio | 16:9 |
+| Category | General only |
+| Purity | SFW only |
+| Rotation | Shuffle across the selected titles |
+| Change interval | Every 15 minutes |
+| Fallback | No lower-resolution fallback |
+| Cache strategy | Metadata first, then progressive downloads |
+
+The full implementation must paginate through every result page, deduplicate by Wallhaven image ID, and download in controlled batches. It must not attempt to download the entire catalogue on first launch. Cache limits, retry/backoff, storage visibility and a way to manage downloads are part of the planned implementation.
+
+**Important:** the catalogue settings are configuration, not a claim that the wallpaper engine is already complete. Wallpaper images remain the property of their respective creators and are subject to each image's licence and usage terms. Wallhaven is a discovery source, not the copyright owner of every image.
+
+## Build
+
+### Requirements
+
+- JDK 17
+- Android SDK and platform tools
+- Git with submodule support
+
+### Clone the project
+
+```bash
+git clone --recurse-submodules https://github.com/SelfBot2004/Personal-TV-Launcher.git
+cd Personal-TV-Launcher
+git checkout halation/home-deck-foundation
+```
+
+If you already cloned without submodules:
+
+```bash
+git submodule update --init --recursive
+```
+
+### Build a debug APK
+
+From the repository root:
+
+```bash
+bash scripts/build-halation.sh
+```
+
+The script applies the current Cineglint branding to the checked-out Home Deck working tree and runs the Gradle debug build. The APK is produced under:
+
+`third_party/home-deck/app/build/outputs/apk/debug/`
+
+The same build runs automatically through [GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) when changes are pushed to the development branch. Successful runs upload a `cineglint-debug-apk` build artifact.
+
+## Current status
+
+- [x] Development branch created; the original `main` branch is kept separate.
+- [x] Home Deck pinned as an upstream Git submodule.
+- [x] Initial 32-title Wallhaven catalogue and search policy recorded.
+- [x] Automated Android build workflow added.
+- [x] First debug APK built successfully in GitHub Actions.
+- [ ] Complete the source-level Cineglint rebrand and package identity.
+- [ ] Implement Wallhaven API search and pagination for every catalogue title.
+- [ ] Implement metadata persistence, deduplication and progressive image downloads.
+- [ ] Implement cache management and 15-minute shuffled wallpaper rotation.
+- [ ] Test D-pad behaviour, app launching, HDMI inputs, sleep/wake and performance on the Digihome TV.
+- [ ] Produce and test a release APK on the target television.
+
+The project is not yet a finished replacement launcher. Features are marked complete only after they are implemented and tested.
+
+## Upstream project and acknowledgements
+
+Cineglint builds on the work of other developers. The following credits are retained in recognition of that work:
+
+- **[Home Deck](https://github.com/glidiandev/home-deck) — Glidian.** The Android TV launcher foundation used by this project. Home Deck is distributed under the MIT License; its original copyright and licence notice must be retained with the upstream source.
+- **[KIDŌ](https://github.com/glidiandev/kido) — Glidian.** Home Deck's README credits KIDŌ as an earlier project in its lineage.
+- **[cleanyourtv](https://github.com/Gathin23/cleanyourtv) — Gathin.** Also credited by Home Deck as an earlier influence in that project lineage.
+- **[dineshalphaque](https://github.com/dineshalphaque).** Home Deck credits their v0.2 fixes for WebView recovery, focus glow/fading, reduced reloads and app-list scrolling.
+- **[Michroma](https://fonts.google.com/specimen/Michroma), [Rajdhani](https://fonts.google.com/specimen/Rajdhani), [Saira](https://fonts.google.com/specimen/Saira) and [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono).** Typeface work credited by Home Deck; the fonts are distributed under the SIL Open Font License. Their individual licence files remain with the font assets.
+- **[Open-Meteo](https://open-meteo.com/).** Weather service credited by Home Deck for its optional weather feature.
+- **[Wallhaven](https://wallhaven.cc/).** Intended wallpaper discovery source for Cineglint. Wallhaven and the individual wallpaper creators are independent of this project.
+
+### Third-party artwork and trademarks
+
+Home Deck's bundled app tiles are described by its author as fan-made artwork based on third-party app logos. Those logos and brand names belong to their respective owners and are **not** covered by Home Deck's MIT licence. They do not imply endorsement or affiliation. Wallpaper images found through Wallhaven likewise remain subject to their creators' rights and terms. Cineglint should not redistribute third-party artwork unless the relevant licence or permission allows it.
+
+## Licensing
+
+The linked Home Deck project is licensed under the **MIT License**. See [third_party/HOME-DECK-LICENSE](third_party/HOME-DECK-LICENSE) and the [upstream licence](https://github.com/glidiandev/home-deck/blob/main/LICENSE).
+
+That MIT licence applies to Home Deck's covered source; it does not automatically apply to third-party logos, fonts under their own licences, or wallpaper images. The original Personal TV Launcher prototype and Cineglint-specific contributions do not yet have a separate repository-wide licence declaration.
+
+## Independence and trademarks
+
+Cineglint is an independent community project. It is not affiliated with, endorsed by, or sponsored by Glidian, the Home Deck project, Wallhaven, Google, Android, or any streaming service. Product names, app names and logos are the property of their respective owners.
