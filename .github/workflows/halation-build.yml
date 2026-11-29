@@ -35,6 +35,7 @@ jobs:
 
       - name: Check Wallhaven engine JavaScript syntax
         run: node --check halation/wallhaven.js
+          node --check halation/veylora-features.js
 
       - name: Build Veylora TV APK
         run: bash ./scripts/build-halation.sh
