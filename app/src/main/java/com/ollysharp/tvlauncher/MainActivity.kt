@@ -3,43 +3,59 @@ package com.ollysharp.tvlauncher
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.TextView
-import android.widget.LinearLayout
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
+    private lateinit var webView: WebView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.rgb(12, 12, 16)
-        window.navigationBarColor = Color.rgb(12, 12, 16)
+        window.statusBarColor = Color.rgb(8, 11, 18)
+        window.navigationBarColor = Color.rgb(8, 11, 18)
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(48, 48, 48, 48)
-            setBackgroundColor(Color.rgb(12, 12, 16))
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.rgb(8, 11, 18))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
         }
 
-        val title = TextView(this).apply {
-            text = "VEYLORA"
-            textSize = 32f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
+        setContentView(webView)
+        if (savedInstanceState == null) {
+            webView.loadUrl("file:///android_asset/index.html")
+        } else {
+            webView.restoreState(savedInstanceState)
         }
+    }
 
-        val subtitle = TextView(this).apply {
-            text = "Android TV launcher · v0.1.0"
-            textSize = 16f
-            setTextColor(Color.LTGRAY)
-            gravity = Gravity.CENTER
-            setPadding(0, 20, 0, 0)
+    override fun onSaveInstanceState(outState: Bundle) {
+        webView.saveState(outState)
+        super.onSaveInstanceState(outState)
+    }
+
+    @Deprecated("Deprecated in Android API; retained for compatibility with the minimum SDK")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            // Finish normally: this app never takes over the phone's Home button.
+            super.onBackPressed()
         }
+    }
 
-        root.addView(title, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        root.addView(subtitle, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-
-        setContentView(root)
+    override fun onDestroy() {
+        if (::webView.isInitialized) {
+            webView.stopLoading()
+            webView.destroy()
+        }
+        super.onDestroy()
     }
 }
