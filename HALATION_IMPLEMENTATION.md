@@ -1,46 +1,108 @@
 # Veylora implementation notes
 
-## Project identity
+## Product identity
 
-Veylora is the product name for this Android TV launcher. The development branch remains `halation/home-deck-foundation` for continuity; it does not change the product name.
+Veylora is an artwork-first Android TV launcher with a separate native Android companion app.
 
-## Foundation
+- Product: Veylora Launcher
+- Tagline: A cinematic home screen for Android TV.
+- TV target: Digihome 50T21UHDA, Android TV 11.
+- Phone test target: Samsung Galaxy A15.
+- Development branch: `halation/home-deck-foundation`.
+- Keep `main` untouched.
 
-Use [Home Deck](https://github.com/glidiandev/home-deck) as the Android TV launcher foundation, preserving its working app discovery, D-pad navigation, HDMI inputs, settings, music information and screensaver behaviour wherever possible.
+## Cohesive visual system
 
-Home Deck is distributed under the MIT License. Retain its upstream copyright and licence notice. Its bundled app-logo artwork is fan art of third-party marks and is not covered by the MIT licence. The individual fonts are under the SIL Open Font License 1.1 with licence files beside them.
+Both editions use the same design language:
 
-Home Deck's own credits acknowledge Glidian's earlier KIDŌ project, Gathin's cleanyourtv, fixes by dineshalphaque, four SIL OFL typefaces, and Open-Meteo weather data.
+- Deep charcoal / blue-black surfaces.
+- Cyan as the single active/focus accent.
+- Sharp cinematic artwork; no whole-screen blur.
+- Restrained gradients only where text needs contrast.
+- Rounded cards and app artwork with consistent spacing.
+- Clear typography and quiet secondary labels.
+- D-pad focus on TV and native touch controls on phone.
+
+The TV edition preserves Home Deck's working layout and navigation rather than replacing the launcher wholesale. The phone edition is a separate Kotlin / Jetpack Compose application, not a WebView.
+
+## Upstream foundation and licence
+
+Use [Home Deck](https://github.com/glidiandev/home-deck) as the Android TV foundation, preserving its working app discovery, D-pad navigation, HDMI inputs, settings, music information and screensaver behaviour wherever possible.
+
+Home Deck is distributed under the MIT License. Retain its upstream copyright and licence notice. Its bundled app-logo artwork is fan art of third-party marks and is not covered by the MIT licence. Individual fonts are under SIL OFL 1.1 with licence files beside the font assets.
+
+Home Deck's credits acknowledge Glidian's earlier KIDŌ project, Gathin's cleanyourtv, fixes by dineshalphaque, four SIL OFL typefaces and Open-Meteo weather data.
 
 ## Existing project safety
 
-- The original `main` branch remains the Personal TV prototype.
+- The original `main` branch remains separate.
 - Work is isolated on `halation/home-deck-foundation`.
 - Home Deck is pinned as a Git submodule; do not remove or rewrite its history.
-- Do not overwrite `main` or discard any existing work.
+- Do not force-push, overwrite `main` or discard existing work.
+- The user's installed TV development build stays in place until the final release is ready.
 
-## Wallhaven catalogue
+## Wallpaper and media catalogue
 
-The machine-readable title list and search policy are in `halation/catalog/wallhaven-catalog.json`.
+The shared machine-readable title list and search policy are in `halation/catalog/wallhaven-catalog.json`. The mobile app bundles the same catalogue in `app/src/main/assets/wallhaven-catalog.json`; the TV build copies the source catalogue into Home Deck's web assets.
 
-- Search all available results for every selected title, paginating to the final page.
-- General category only; SFW only.
-- Exact 3840×2160 and 16:9 only; no lower-resolution fallback.
-- Shuffle across selected titles and rotate every 15 minutes.
-- Deduplicate by Wallhaven ID.
-- Fetch metadata first, then download progressively in controlled batches.
-- Do not launch a 148-title bulk download on first app start.
-- Implement cache size controls, storage visibility and retry/backoff.
+Policy:
+- Wallhaven search endpoint.
+- General category, SFW, exact 3840×2160 and 16:9.
+- Paginate results and deduplicate by Wallhaven ID.
+- Progressive metadata discovery; do not bulk-download every image on first launch.
+- Load full-resolution images only when selected.
+- Shuffle across selected titles and rotate every 15 minutes by default.
+- Cache metadata with a bounded index; preserve retry/backoff for provider throttling.
+- Keep saved personal media separate from watched history and streaming progress.
 
-## Implementation order
+The current engine has progressive search, pagination, retries, a bounded metadata index, filters and rotation controls. Live API behaviour, browser access, image cache behaviour and long-running performance still require device testing.
 
-1. Import/build the pinned Home Deck foundation safely.
-2. Apply the Veylora identity while preserving working launcher functions.
-3. Confirm the Android project builds.
-4. Implement Wallhaven search, pagination and metadata persistence.
-5. Add progressive caching, deduplication, storage controls and 15-minute rotation.
-6. Test on Android TV 11, especially D-pad focus, HOME handling, app launch, HDMI inputs and performance.
+## Local Hub
 
-## Current status
+The Local Hub should be an understated strip on the TV homepage with a small panel behind it, not a large dashboard or constant notification system.
 
-The development branch, pinned upstream submodule, Wallhaven catalogue configuration and GitHub Actions build workflow are in place. The first debug APK build succeeded. The Wallhaven API search, complete pagination, download queue, cache manager and wallpaper rotation are not yet implemented or tested.
+Planned content:
+- Number 4 bus route and useful stop information.
+- Bus departures / timetable when a reliable source is available.
+- A simple route map.
+- Recent road incidents and roadworks from permitted, attributable sources.
+- Scunthorpe / North Lincolnshire headlines and weather.
+
+No train information is planned. The current TV panel is only a layout preview: live bus, news and incident feeds are not connected. Do not invent stops, live departures, crash reports or route geometry. Distinguish reported incidents from confirmed accidents. Waze partner data requires approved access; do not scrape Waze or reuse restricted feeds.
+
+## Mobile companion
+
+The mobile module uses Kotlin and Jetpack Compose. Its current foundation includes:
+- Native bottom navigation: Home, Browse, Library and Settings.
+- Shared 148-title film / TV starter catalogue.
+- Search and type filters.
+- Local saved library using app-private preferences.
+- Normal Android Back behaviour.
+- No Home-screen intent filter and no attempt to take over the phone's Home button.
+
+The mobile app does not stream media or sync watch progress. Build and test on the Galaxy A15 before calling the mobile edition complete.
+
+## Build and validation
+
+- JDK 17 and Android SDK platforms 34 / 35.
+- Run `python3 scripts/validate-catalog.py`.
+- Run `node --check halation/wallhaven.js`.
+- Run `node --check halation/veylora-features.js`.
+- Build the TV APK with `bash scripts/build-halation.sh`.
+- Build the mobile APK with `./third_party/home-deck/gradlew --no-daemon -p . :app:assembleDebug`.
+- GitHub Actions builds and uploads separate TV and mobile debug APKs.
+
+CI success is necessary but not sufficient: test remote focus, app launching, Back, sleep/wake, network loss, wallpaper rotation, memory use, phone navigation and fresh/upgrade installs on actual devices.
+
+## Roadmap
+
+1. TV foundation and stability.
+2. Cohesive cinematic homepage.
+3. App tiles, favourites and navigation.
+4. Wallpaper search, cache, rotation and personal media library.
+5. Control Centre, personalisation and discreet Local Hub.
+6. Native mobile companion app.
+7. Device testing and refinement.
+8. Final release and APK publication.
+
+Only mark features complete after implementation and relevant device testing.
