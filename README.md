@@ -38,7 +38,7 @@ The project is under active development on the `halation/home-deck-foundation` b
 | Wallpaper engine | Wallhaven search, pagination, metadata caching and rotation code is integrated; live API behaviour and long-running TV performance still need device testing |
 | Media library | TV-side local library controls are present; the phone edition has a native catalogue browser and saved list |
 | Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
-| Mobile | Native Compose scaffold exists; independent all-in-one hub architecture is planned in [docs/MOBILE-HUB-PLAN.md](docs/MOBILE-HUB-PLAN.md) |
+| Mobile | Native Compose dashboard, catalogue, saved list and offline autosaving scratchpad are implemented; the wider independent hub is being built in [docs/MOBILE-HUB-PLAN.md](docs/MOBILE-HUB-PLAN.md) |
 | Phone remote, TV view and file transfer | Planned: authenticated pairing and a shared transport for remote commands, optional TV screen viewing and file transfer. TV receiver and transport are not implemented yet |
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
