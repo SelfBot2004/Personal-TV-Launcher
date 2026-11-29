@@ -85,9 +85,9 @@ The same build runs automatically through [GitHub Actions](https://github.com/Se
 - [x] Development branch created; the original `main` branch is kept separate.
 - [x] Home Deck pinned as an upstream Git submodule.
 - [x] Initial 148-title Wallhaven catalogue and search policy recorded.
-- [x] Automated Android build workflow added.
+- [x] Automated Android build workflow added.\n- [x] Validate catalogue structure, required wallpaper settings and duplicate titles before building.\n- [x] Make the build fail clearly if expected upstream branding anchors change.
 - [x] First debug APK built successfully in GitHub Actions.
-- [ ] Complete the source-level Veylora rebrand and package identity.
+- [x] Apply Veylora branding to the Home Deck app name, interface title, update links and visual accent during the build.\n- [ ] Decide whether to replace the inherited Home Deck Android application ID before a public release.
 - [ ] Implement Wallhaven API search and pagination for every catalogue title.
 - [ ] Implement metadata persistence, deduplication and progressive image downloads.
 - [ ] Implement cache management and 15-minute shuffled wallpaper rotation.
