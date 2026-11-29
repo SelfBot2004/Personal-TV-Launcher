@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "provider": "Wallhaven",
+  "endpoint": "https://wallhaven.cc/api/v1/search",
+  "defaults": {
+    "categories": "100",
+    "purity": "100",
+    "resolutions": "3840x2160",
+    "ratios": "16x9",
+    "sorting": "relevance",
+    "resultsPerPage": 24,
+    "pagination": "all",
+    "rotationIntervalMinutes": 15,
+    "shuffleAcrossTitles": true,
+    "noResolutionFallback": true,
+    "deduplicateBy": "wallhavenId",
+    "cacheMode": "progressive",
+    "downloadOnStartup": false
+  },
+  "titles": [
+    {
+      "type": "film",
+      "title": "Iron Man",
+      "query": "Iron Man"
+    },
+    {
+      "type": "film",
+      "title": "The Avengers",
+      "query": "The Avengers"
+    },
+    {
+      "type": "film",
+      "title": "Guardians of the Galaxy",
+      "query": "Guardians of the Galaxy"
+    },
+    {
+      "type": "film",
+      "title": "Doctor Strange",
+      "query": "Doctor Strange"
+    },
+    {
+      "type": "film",
+      "title": "Avengers: Endgame",
+      "query": "Avengers: Endgame"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: No Way Home",
+      "query": "Spider-Man: No Way Home"
+    },
+    {
+      "type": "film",
+      "title": "Doctor Strange in the Multiverse of Madness",
+      "query": "Doctor Strange in the Multiverse of Madness"
+    },
+    {
+      "type": "film",
+      "title": "The Fantastic Four: First Steps",
+      "query": "The Fantastic Four: First Steps"
+    },
+    {
+      "type": "film",
+      "title": "Man of Steel",
+      "query": "Man of Steel"
+    },
+    {
+      "type": "film",
+      "title": "Batman v Superman: Dawn of Justice",
+      "query": "Batman v Superman: Dawn of Justice"
+    },
+    {
+      "type": "film",
+      "title": "Zack Snyder's Justice League",
+      "query": "Zack Snyder's Justice League"
+    },
+    {
+      "type": "film",
+      "title": "The Dark Knight Rises",
+      "query": "The Dark Knight Rises"
+    },
+    {
+      "type": "film",
+      "title": "Joker",
+      "query": "Joker"
+    },
+    {
+      "type": "film",
+      "title": "The Amazing Spider-Man",
+      "query": "The Amazing Spider-Man"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Across the Spider-Verse",
+      "query": "Spider-Man: Across the Spider-Verse"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Into the Spider-Verse",
+      "query": "Spider-Man: Into the Spider-Verse"
+    },
+    {
+      "type": "film",
+      "title": "Deadpool",
+      "query": "Deadpool"
+    },
+    {
+      "type": "film",
+      "title": "Logan",
+      "query": "Logan"
+    },
+    {
+      "type": "film",
+      "title": "The Truman Show",
+      "query": "The Truman Show"
+    },
+    {
+      "type": "film",
+      "title": "Shaun of the Dead",
+      "query": "Shaun of the Dead"
+    },
+    {
+      "type": "film",
+      "title": "Hot Fuzz",
+      "query": "Hot Fuzz"
+    },
+    {
+      "type": "film",
+      "title": "Rush",
+      "query": "Rush"
+    },
+    {
+      "type": "film",
+      "title": "Thor: Ragnarok",
+      "query": "Thor: Ragnarok"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Homecoming",
+      "query": "Spider-Man: Homecoming"
+    },
+    {
+      "type": "tv",
+      "title": "The Boys",
+      "query": "The Boys"
+    },
+    {
+      "type": "tv",
+      "title": "Peacemaker",
+      "query": "Peacemaker"
+    },
+    {
+      "type": "tv",
+      "title": "Breaking Bad",
+      "query": "Breaking Bad"
+    },
+    {
+      "type": "tv",
+      "title": "Better Call Saul",
+      "query": "Better Call Saul"
+    },
+    {
+      "type": "tv",
+      "title": "Trailer Park Boys",
+      "query": "Trailer Park Boys"
+    },
+    {
+      "type": "tv",
+      "title": "Invincible",
+      "query": "Invincible"
+    },
+    {
+      "type": "tv",
+      "title": "The Simpsons",
+      "query": "The Simpsons"
+    },
+    {
+      "type": "tv",
+      "title": "South Park",
+      "query": "South Park"
+    }
+  ]
+}
