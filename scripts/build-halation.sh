@@ -68,12 +68,18 @@ for old, new in page_replacements.items():
 link = '<link rel="stylesheet" href="halation.css">' + chr(10)
 if "halation.css" not in text:
     text = text.replace("</head>", link + "</head>", 1)
+script = '<script src="wallhaven.js"></script>' + chr(10)
+if "wallhaven.js" not in text:
+    text = text.replace('<script src="saver.js"></script>', '<script src="saver.js"></script>' + chr(10) + script, 1)
 page.write_text(text, encoding="utf-8")
 
 catalogue = root / "halation/catalog/wallhaven-catalog.json"
 destination = upstream / "app/src/main/assets/www/halation/wallhaven-catalog.json"
 destination.parent.mkdir(parents=True, exist_ok=True)
 destination.write_bytes(catalogue.read_bytes())
+
+engine = root / "halation/wallhaven.js"
+(upstream / "app/src/main/assets/www/wallhaven.js").write_bytes(engine.read_bytes())
 PY
 
 cat > "$UPSTREAM/app/src/main/assets/www/halation.css" <<'CSS'
@@ -86,6 +92,23 @@ cat > "$UPSTREAM/app/src/main/assets/www/halation.css" <<'CSS'
 .brand__mark {
   letter-spacing: .075em;
   text-shadow: 0 0 18px rgba(94, 246, 255, .22);
+}
+.wallhaven-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  background-color: #07090f;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition: opacity 1100ms ease;
+  will-change: opacity;
+}
+.wallhaven-layer.is-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .wallhaven-layer { transition: none; }
 }
 CSS
 
