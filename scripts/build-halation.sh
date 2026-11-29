@@ -68,9 +68,15 @@ for old, new in page_replacements.items():
 link = '<link rel="stylesheet" href="halation.css">' + chr(10)
 if "halation.css" not in text:
     text = text.replace("</head>", link + "</head>", 1)
+feature_style = '<link rel="stylesheet" href="veylora-features.css">' + chr(10)
+if "veylora-features.css" not in text:
+    text = text.replace("</head>", feature_style + "</head>", 1)
 script = '<script src="wallhaven.js"></script>' + chr(10)
 if "wallhaven.js" not in text:
     text = text.replace('<script src="saver.js"></script>', '<script src="saver.js"></script>' + chr(10) + script, 1)
+feature_script = '<script src="veylora-features.js"></script>' + chr(10)
+if "veylora-features.js" not in text:
+    text = text.replace("</body>", feature_script + "</body>", 1)
 start_call = '  window.WallhavenBackground?.start();'
 if start_call not in text:
     text = text.replace('  TV.start();', '  TV.start();' + chr(10) + start_call, 1)
@@ -83,8 +89,37 @@ destination.write_bytes(catalogue.read_bytes())
 
 engine = root / "halation/wallhaven.js"
 (upstream / "app/src/main/assets/www/wallhaven.js").write_bytes(engine.read_bytes())
+features = root / "halation/veylora-features.js"
+(upstream / "app/src/main/assets/www/veylora-features.js").write_bytes(features.read_bytes())
 PY
 
+cat > "$UPSTREAM/app/src/main/assets/www/veylora-features.css" <<'CSS'
+/* Veylora's additional library and controls panel */
+.vpanel{position:fixed;inset:0;z-index:1000;color:#eef4f7;font-family:inherit}
+.vpanel[hidden]{display:none}
+.vpanel__shade{position:absolute;inset:0;background:rgba(2,5,10,.84);backdrop-filter:blur(12px)}
+.vpanel__box{position:absolute;inset:6% 7%;padding:34px 42px;background:linear-gradient(145deg,#111c29f5,#080d16f8);border:1px solid #5ef6ff42;box-shadow:0 25px 90px #000b;display:flex;flex-direction:column;min-height:0}
+.vpanel__head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;padding-bottom:22px}
+.vpanel__eyebrow,.vp-kind,.vpanel footer{font:12px/1.4 monospace;letter-spacing:.16em;color:#5ef6ff}
+.vpanel__head h2{font-size:38px;letter-spacing:.02em;margin:8px 0 0;color:#f4f8fb}
+.vp-close,.vp-tabs button,.vp-filter button,.vp-item button{background:#142331;border:1px solid #ffffff24;color:#dce8ed;padding:12px 18px;font:600 14px/1.2 inherit;letter-spacing:.08em}
+.vp-tabs{display:flex;gap:10px;padding:18px 0}
+.vp-tabs button.on,.vp-filter button.on{border-color:#5ef6ff;color:#5ef6ff;background:#5ef6ff15}
+.vp-search{display:flex;align-items:center;gap:18px;padding-bottom:18px}
+.vp-search input{flex:1;min-width:0;background:#080e17;border:1px solid #ffffff30;color:white;padding:16px 18px;font:20px inherit;outline:none}
+.vp-filter{display:flex;gap:8px}
+.vp-content{overflow:auto;min-height:0;flex:1}
+.vp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px}
+.vp-item{min-height:132px;padding:18px;background:linear-gradient(145deg,#172637,#0d1520);border:1px solid #ffffff18;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.vp-item strong{font-size:21px;line-height:1.2;flex:1}
+.vp-item button{margin-top:auto}
+.vp-item .vp-kind{font-size:10px;color:#8aa1ad}
+.vp-empty,.vp-note{color:#9baebb;font-size:17px;line-height:1.5}
+.vp-controls .vp-item{min-height:165px}
+.vpanel footer{display:flex;justify-content:space-between;padding-top:18px;margin-top:12px;border-top:1px solid #ffffff20;font-size:10px;color:#8ca0ad}
+.vpanel button.vp-focus,.vpanel input.vp-focus{outline:3px solid #5ef6ff;outline-offset:3px;box-shadow:0 0 22px #5ef6ff40}
+@media(max-width:1100px){.vpanel__box{inset:3%;padding:22px}.vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vp-tabs{flex-wrap:wrap}}
+CSS
 cat > "$UPSTREAM/app/src/main/assets/www/halation.css" <<'CSS'
 /* Veylora visual layer. Home Deck's native focus system and D-pad geometry remain intact. */
 :root {
