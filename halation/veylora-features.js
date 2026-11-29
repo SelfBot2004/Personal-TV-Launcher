@@ -55,7 +55,7 @@
       <article class="vp-item"><div class="vp-kind">ROTATION INTERVAL</div><strong>${state.interval||15} minutes</strong><button data-action="interval">CHANGE INTERVAL</button></article>
       <article class="vp-item"><div class="vp-kind">ARTWORK MIX</div><strong>${state.filter==='film'?'Films only':state.filter==='tv'?'TV only':'Films and TV'}</strong><button data-action="filter">CHANGE MIX</button></article>
       <article class="vp-item"><div class="vp-kind">WALLPAPER PURITY</div><strong>${state.purity==='nsfw'?'NSFW only':'SFW only'}</strong><button data-action="purity">TOGGLE SFW / NSFW</button></article>
-      <article class="vp-item"><div class="vp-kind">WALLHAVEN API KEY</div><strong>${state.apiKeyConfigured?'API key encrypted on this TV':'API key not configured'}</strong><input id="vpWallhavenKey" type="password" autocomplete="off" placeholder="Paste Wallhaven API key" /><button data-action="save-api-key">SAVE API KEY</button></article>
+      <article class="vp-item"><div class="vp-kind">WALLHAVEN API KEY</div><strong>${state.apiKeyConfigured?'API key encrypted on this TV':'API key not configured'}</strong><input id="vpWallhavenKey" type="password" autocomplete="off" placeholder="Paste Wallhaven API key" /><button data-action="save-api-key">SAVE API KEY</button><button data-action="clear-api-key">CLEAR API KEY</button><span class="vp-note">Yellow remote key switches SFW-only / NSFW-only.</span></article>
       <article class="vp-item"><div class="vp-kind">VISUAL STYLE</div><strong>${state.style==='all'?'All wallpaper styles':'Cinematic only'}</strong><button data-action="style">CHANGE STYLE</button></article>
       <article class="vp-item"><div class="vp-kind">CATALOGUE SCAN</div><strong>${state.scannedTitles||0} / ${state.totalTitles||0} titles</strong><span class="vp-note">${state.scanInProgress?'Searching in the background':(state.scanErrors||0)+' title searches need retry'}</span></article>
       <article class="vp-item"><div class="vp-kind">LOCAL METADATA CACHE</div><strong>${state.cachedImages||0} images indexed</strong><span class="vp-note">${state.cachedTitles||0} titles with results</span><button data-action="clear-index">CLEAR AND RESCAN</button></article>
@@ -226,6 +226,7 @@
     if(name==='style')w?.setStyleFilter?.(w.getState?.().style==='cinematic'?'all':'cinematic');
     if(name==='purity'){const ok=w?.togglePurityMode?.();notify(ok===false?'Add a Wallhaven API key in Wallpaper settings first':(w?.getState?.().purity==='nsfw'?'NSFW ONLY':'SFW ONLY'));}
     if(name==='save-api-key'){const input=$('vpWallhavenKey');const ok=w?.setApiKey?.(input?.value||'');if(ok){if(input)input.value='';notify('Wallhaven API key saved securely on this TV');}else notify('Could not save API key');}
+    if(name==='clear-api-key'){const ok=w?.setApiKey?.('');notify(ok?'Wallhaven API key cleared':'Could not clear API key');}
     if(name==='settings')window.NATIVE?.openSettings?.('all');
     if(name==='picture')window.NATIVE?.openSettings?.('picture');
     if(name==='sound')window.NATIVE?.openSettings?.('sound');
