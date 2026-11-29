@@ -6,7 +6,8 @@
   'use strict';
 
   const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
-  const CACHE_KEY = 'veylora-wallhaven-metadata-v2';
+  const CACHE_KEY = 'veylora-wallhaven-metadata-v3';
+  const API_KEY_STORAGE = 'veylora-wallhaven-api-key';
   const MAX_CACHED_IMAGES = 1800;
   const MAX_PAGES_PER_TITLE = 100;
   const REQUEST_GAP_MS = 900;
@@ -22,6 +23,7 @@
   let rotationIntervalMinutes = 15;
   let typeFilter = 'all';
   let styleFilter = 'cinematic';
+  let purityMode = 'sfw';
   let requestQueue = [];
   let lastRequestAt = 0;
   let requestGate = Promise.resolve();
@@ -34,7 +36,7 @@
 
   function readCache() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+      const parsed = JSON.parse(localStorage.getItem(CACHE_KEY + '-' + purityMode) || '{}');
       if (parsed.version !== 1 || !parsed.groups) return;
       for (const [title, images] of Object.entries(parsed.groups)) {
         if (Array.isArray(images)) groups.set(title, unique(images).slice(0, MAX_CACHED_IMAGES));
@@ -54,7 +56,7 @@
         if (keep.length) data[title] = keep;
         remaining -= keep.length;
       }
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ version: 1, groups: data }));
+      localStorage.setItem(CACHE_KEY + '-' + purityMode, JSON.stringify({ version: 1, groups: data }));
     } catch (_) {
       // Storage can be unavailable or full; live rotation still works for this session.
     }
@@ -74,7 +76,7 @@
     const params = new URLSearchParams({
       q: styleFilter === 'cinematic' ? title.query + ' +cinematic' : title.query,
       categories: catalogue.defaults.categories,
-      purity: catalogue.defaults.purity,
+      purity: purityMode === 'nsfw' ? '001' : '100',
       resolutions: catalogue.defaults.resolutions,
       ratios: catalogue.defaults.ratios,
       sorting: catalogue.defaults.sorting,
@@ -86,7 +88,7 @@
       try {
         const response = await fetch(catalogue.endpoint + '?' + params.toString(), {
           method: 'GET',
-          headers: { Accept: 'application/json' },
+          headers: Object.assign({ Accept: 'application/json' }, getApiKey() ? { 'X-API-Key': getApiKey() } : {}),
           cache: 'no-store'
         });
         if (response.status === 429 || response.status >= 500) {
@@ -104,6 +106,8 @@
     throw lastError || new Error('Wallhaven request failed');
   }
 
+  function getApiKey() { try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (_) { return ''; } }
+
   function normalise(result, title) {
     if (!result || !result.id || !result.path) return null;
     return {
@@ -111,7 +115,8 @@
       url: String(result.path),
       thumb: String(result.thumbs && (result.thumbs.large || result.thumbs.original) || result.path),
       title: title.title,
-      type: title.type
+      type: title.type,
+      purity: String(result.purity || '')
     };
   }
 
@@ -231,6 +236,7 @@
       rotationIntervalMinutes = [5, 15, 30, 60].includes(Number(settings.interval)) ? Number(settings.interval) : 15;
       typeFilter = ['all', 'film', 'tv'].includes(settings.filter) ? settings.filter : 'all';
       styleFilter = ['cinematic', 'all'].includes(settings.style) ? settings.style : 'cinematic';
+      purityMode = settings.purity === 'nsfw' ? 'nsfw' : 'sfw';
     } catch (_) {}
     showNext();
     scheduleRotation();
@@ -239,7 +245,7 @@
 
   function saveSettings() {
     try { localStorage.setItem('veylora-wallpaper-settings', JSON.stringify({
-      paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter, style: styleFilter
+      paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter, style: styleFilter, purity: purityMode
     })); } catch (_) {}
   }
   function scheduleRotation() {
@@ -256,6 +262,20 @@
     if (!['all', 'film', 'tv'].includes(value)) return;
     typeFilter = value; saveSettings(); showNext();
   }
+  function setPurityMode(value) {
+    if (!['sfw', 'nsfw'].includes(value)) return;
+    if (value === 'nsfw' && !getApiKey()) { return false; }
+    purityMode = value;
+    saveSettings();
+    clearIndex();
+    return true;
+  }
+  function togglePurityMode() { return setPurityMode(purityMode === 'sfw' ? 'nsfw' : 'sfw'); }
+  function setApiKey(value) {
+    const key = String(value || '').trim();
+    try { if (key) localStorage.setItem(API_KEY_STORAGE, key); else localStorage.removeItem(API_KEY_STORAGE); } catch (_) { return false; }
+    return true;
+  }
   function setStyleFilter(value) {
     if (!['cinematic', 'all'].includes(value)) return;
     styleFilter = value;
@@ -268,6 +288,8 @@
       interval: rotationIntervalMinutes,
       filter: typeFilter,
       style: styleFilter,
+      purity: purityMode,
+      apiKeyConfigured: !!getApiKey(),
       cachedImages: [...groups.values()].reduce((sum, items) => sum + items.length, 0),
       cachedTitles: groups.size,
       scannedTitles,
@@ -284,5 +306,5 @@
     try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
     if (catalogue) scanCatalogue();
   }
-  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, setStyleFilter, getState, clearIndex };
+  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, setStyleFilter, setPurityMode, togglePurityMode, setApiKey, getState, clearIndex };
 })();
