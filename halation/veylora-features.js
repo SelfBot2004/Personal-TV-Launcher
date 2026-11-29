@@ -12,7 +12,7 @@
   root.innerHTML=`
     <div class="vpanel__shade"></div><div class="vpanel__box" role="dialog" aria-modal="true" aria-label="Veylora">
       <header class="vpanel__head"><div><span class="vpanel__eyebrow">VEYLORA // PERSONAL MEDIA</span><h2 id="vpTitle">Your library</h2></div><button class="vp-close" data-vp="close">CLOSE</button></header>
-      <nav class="vp-tabs"><button data-vp="library" class="on">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button></nav>
+      <nav class="vp-tabs"><button data-vp="library" class="on">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button><button data-vp="local">LOCAL HUB</button></nav>
       <div class="vp-search"><input id="vpSearch" type="search" placeholder="Search your films and TV catalogue…" autocomplete="off"><div class="vp-filter"><button data-filter="all" class="on">ALL</button><button data-filter="film">FILMS</button><button data-filter="tv">TV</button></div></div>
       <div id="vpContent" class="vp-content"></div>
       <footer><span>ARROWS TO NAVIGATE</span><span>OK TO SELECT</span><span>BACK TO CLOSE</span></footer>
@@ -53,11 +53,20 @@
       <article class="vp-item"><div class="vp-kind">LAUNCHER</div><strong>Refresh Veylora</strong><button data-action="refresh">REFRESH VIEW</button></article>
     </div><p class="vp-note">Wi-Fi, display and sound controls remain in Android's own settings, so Veylora does not replace or interfere with system controls.</p>`;
   }
+  function renderLocal(){
+    $('vpTitle').textContent='Local hub';
+    content.innerHTML=`<div class="vp-grid vp-controls">
+      <article class="vp-item"><div class="vp-kind">LOCAL TRANSPORT</div><strong>Number 4 bus</strong><span class="vp-note">Scunthorpe and the Wrawby / Brigg area</span><span class="vp-note">Live departures are not connected yet.</span></article>
+      <article class="vp-item"><div class="vp-kind">ROADWATCH</div><strong>Route conditions</strong><span class="vp-note">A route map and recent incident reports will appear here when a verified data source is connected.</span></article>
+      <article class="vp-item"><div class="vp-kind">LOCAL NEWS</div><strong>Scunthorpe and North Lincolnshire</strong><span class="vp-note">Local headlines feed is not connected yet.</span></article>
+      <article class="vp-item"><div class="vp-kind">LOCAL WEATHER</div><strong>Weather at a glance</strong><span class="vp-note">Uses the launcher's weather provider when available.</span></article>
+    </div><p class="vp-note">Local information stays optional and out of the way on the Veylora homepage.</p>`;
+  }
   function render(){
     root.querySelectorAll('.vp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.vp===tab));
     root.querySelector('.vp-search').hidden=tab!=='library';
     root.querySelector('.vp-filter').hidden=tab!=='library';
-    if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else renderSystem();
+    if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else if(tab==='local')renderLocal();else renderSystem();
     focusIndex=0;focusCurrent();
   }
   function focusables(){return [...root.querySelectorAll('button:not([disabled]),input')].filter(x=>!x.closest('[hidden]'))}
@@ -77,7 +86,7 @@
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.vp==='close'){close();return}
-    if(['library','recent','wallpaper','system'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
+    if(['library','recent','wallpaper','system','local'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
     if(b.dataset.filter){filter=b.dataset.filter;root.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));renderLibrary();return}
     if(b.dataset.save!==undefined){const t=catalogue[Number(b.dataset.save)];if(t&&!saved().some(x=>x.title===t.title)){write([...saved(),{...t,addedAt:Date.now()}]);renderLibrary()}return}
     if(b.dataset.remove!==undefined){const items=saved();items.splice(Number(b.dataset.remove),1);write(items);renderRecent();return}
@@ -85,7 +94,7 @@
   });
   search.addEventListener('input',()=>{if(tab==='library')renderLibrary()});
   root.querySelector('.vpanel__shade').addEventListener('click',close);
-  document.querySelector('.stage')?.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open()});
+  document.querySelector('.stage')?.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open();if(e.detail?.id==='veyloraLocalBtn'){open();tab='local';render()}});
   document.addEventListener('keydown',e=>{
     if(!active)return;
     const k=e.key;
@@ -103,6 +112,14 @@
   },true);
   async function start(){
     try{const r=await fetch('halation/wallhaven-catalog.json');if(r.ok){const c=await r.json();catalogue=Array.isArray(c.titles)?c.titles:[]}}catch(_){}
+    const stage=document.querySelector('.stage');
+    if(stage&&!$('veyloraLocalStrip')){
+      const strip=document.createElement('div');
+      strip.id='veyloraLocalStrip';strip.className='veylora-local-strip';
+      strip.innerHTML='<span class="veylora-local-kicker">LOCAL</span><span class="veylora-local-copy">SCUNTHORPE</span><span class="veylora-local-sep">/</span><span class="veylora-local-copy">NUMBER 4 BUS</span><span class="veylora-local-muted">Local information</span><button type="button" id="veyloraLocalBtn" data-f>VIEW</button>';
+      stage.appendChild(strip);
+      $('veyloraLocalBtn').addEventListener('click',()=>{open();tab='local';render()});
+    }
     const nav=document.querySelector('.bar .hd-tabs');
     if(nav&&!$('veyloraBtn')){const b=document.createElement('button');b.type='button';b.id='veyloraBtn';b.className='hd-tab';b.dataset.f='';b.textContent='Veylora';b.style.cssText='background:none;border:0;color:inherit;font:inherit;cursor:pointer';nav.appendChild(b);b.addEventListener('click',open)}
   }
