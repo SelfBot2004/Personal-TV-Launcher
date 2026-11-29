@@ -45,6 +45,8 @@ if old_id in gradle_text:
     gradle_text = gradle_text.replace(old_id, new_id)
 elif new_id not in gradle_text:
     raise SystemExit("Could not find Home Deck applicationId to rebrand")
+gradle_text = gradle_text.replace("versionCode 4", "versionCode 1")
+gradle_text = gradle_text.replace("versionName '0.3'", "versionName '0.1.0'")
 gradle.write_text(gradle_text, encoding="utf-8")
 
 # Store the Wallhaven credential encrypted with an Android Keystore AES-GCM key.
