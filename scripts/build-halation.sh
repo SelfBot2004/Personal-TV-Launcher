@@ -148,6 +148,25 @@ cat > "$UPSTREAM/app/src/main/assets/www/halation.css" <<'CSS'
 @media (prefers-reduced-motion: reduce) {
   .wallhaven-layer { transition: none; }
 }
+
+/* Phase 2: sharp, artwork-led home screen. Keep the image clear and use only restrained shading. */
+.wallhaven-layer { filter: none; }
+.wallhaven-layer.is-visible { opacity: 1; }
+
+/* Phase 3: consistent app artwork with restrained rounded corners and clear remote focus. */
+.tiles--apps { column-gap: 18px; row-gap: 18px; }
+.art { border-radius: 18px; }
+.art img {
+  border-radius: 18px;
+  object-fit: contain;
+  background: rgba(8, 12, 19, .32);
+  outline: 1px solid rgba(255, 255, 255, .10);
+  outline-offset: -1px;
+}
+.art.is-focus img {
+  opacity: 1;
+  filter: drop-shadow(0 0 16px rgba(94, 246, 255, .30));
+}
 CSS
 
 chmod +x "$UPSTREAM/gradlew"
