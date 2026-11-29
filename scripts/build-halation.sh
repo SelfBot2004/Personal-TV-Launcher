@@ -36,6 +36,111 @@ for old, new in string_replacements.items():
 strings.write_text(text, encoding="utf-8")
 ET.parse(strings)  # Catch malformed XML before Gradle does.
 
+# Give Veylora its own install identity while retaining Home Deck's Java namespace.
+gradle = upstream / "app/build.gradle"
+gradle_text = gradle.read_text(encoding="utf-8")
+old_id = "applicationId 'dev.glidian.homedeck'"
+new_id = "applicationId 'com.ollysharp.veylora.tv'"
+if old_id in gradle_text:
+    gradle_text = gradle_text.replace(old_id, new_id)
+elif new_id not in gradle_text:
+    raise SystemExit("Could not find Home Deck applicationId to rebrand")
+gradle.write_text(gradle_text, encoding="utf-8")
+
+# Store the Wallhaven credential encrypted with an Android Keystore AES-GCM key.
+bridge = upstream / "app/src/main/java/dev/glidian/homedeck/Bridge.java"
+bridge_text = bridge.read_text(encoding="utf-8")
+imports = """import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+"""
+import_anchor = "import android.webkit.JavascriptInterface;\n"
+if "android.security.keystore.KeyGenParameterSpec" not in bridge_text:
+    if import_anchor not in bridge_text:
+        raise SystemExit("Bridge import anchor changed")
+    bridge_text = bridge_text.replace(import_anchor, import_anchor + imports, 1)
+secure_methods = """
+    // ---------------------------------------------------------------- Veylora secure wallpaper credential
+    private static final String WALLHAVEN_PREFS = "veylora_wallhaven_secure";
+    private static final String WALLHAVEN_ALIAS = "veylora_wallhaven_aes";
+
+    private SecretKey wallhavenSecretKey() throws Exception {
+        KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+        store.load(null);
+        if (store.containsAlias(WALLHAVEN_ALIAS)) {
+            return ((KeyStore.SecretKeyEntry) store.getEntry(WALLHAVEN_ALIAS, null)).getSecretKey();
+        }
+        KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        generator.init(new KeyGenParameterSpec.Builder(WALLHAVEN_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build());
+        return generator.generateKey();
+    }
+
+    @JavascriptInterface
+    public String wallhavenApiKey() {
+        try {
+            String stored = context.getSharedPreferences(WALLHAVEN_PREFS, Context.MODE_PRIVATE)
+                    .getString("ciphertext", "");
+            if (stored.isEmpty()) return "";
+            byte[] packed = Base64.decode(stored, Base64.NO_WRAP);
+            if (packed.length <= 12) return "";
+            byte[] iv = Arrays.copyOfRange(packed, 0, 12);
+            byte[] ciphertext = Arrays.copyOfRange(packed, 12, packed.length);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, wallhavenSecretKey(), new GCMParameterSpec(128, iv));
+            return new String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    @JavascriptInterface
+    public boolean setWallhavenApiKey(String value) {
+        String key = value == null ? "" : value.trim();
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences(WALLHAVEN_PREFS, Context.MODE_PRIVATE);
+        if (key.isEmpty()) {
+            prefs.edit().remove("ciphertext").commit();
+            try {
+                KeyStore store = KeyStore.getInstance("AndroidKeyStore");
+                store.load(null);
+                if (store.containsAlias(WALLHAVEN_ALIAS)) store.deleteEntry(WALLHAVEN_ALIAS);
+            } catch (Exception ignored) {}
+            return true;
+        }
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, wallhavenSecretKey());
+            byte[] iv = cipher.getIV();
+            byte[] encrypted = cipher.doFinal(key.getBytes(StandardCharsets.UTF_8));
+            byte[] packed = new byte[iv.length + encrypted.length];
+            System.arraycopy(iv, 0, packed, 0, iv.length);
+            System.arraycopy(encrypted, 0, packed, iv.length, encrypted.length);
+            return prefs.edit().putString("ciphertext", Base64.encodeToString(packed, Base64.NO_WRAP)).commit();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+"""
+method_anchor = "    // ---------------------------------------------------------------- apps\n"
+if "public String wallhavenApiKey()" not in bridge_text:
+    if method_anchor not in bridge_text:
+        raise SystemExit("Bridge method anchor changed")
+    bridge_text = bridge_text.replace(method_anchor, secure_methods + method_anchor, 1)
+bridge.write_text(bridge_text, encoding="utf-8")
+
+
 # Apply Veylora's TV banner/icon without modifying the pinned upstream submodule.
 tv_manifest = upstream / "app/src/main/AndroidManifest.xml"
 tree = ET.parse(tv_manifest)
