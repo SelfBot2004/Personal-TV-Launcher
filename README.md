@@ -19,7 +19,6 @@ Veylora is an independent project and is not an official Home Deck release.
 - A personal saved-media library that stays separate from watch history and streaming services.
 - A discreet Local Hub for Scunthorpe and North Lincolnshire information, including the Number 4 bus and an optional route-conditions view.
 
-- A full-screen-sized Android home-screen remote widget, so TV controls are available without opening the companion app.
 
 Veylora is a launcher and media organiser, not a streaming service. It does not provide films or television episodes.
 
@@ -36,13 +35,12 @@ The TV launcher is under active development on the `halation/home-deck-foundatio
 | Media library | TV-side local library controls are present |
 | Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
 
-| Mobile integration | Maintained separately in [Veylora Mobile](https://github.com/SelfBot2004/Tv-launcher-app); no mobile source or build dependency is included here |
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
 
 ## Visual direction
 
-Veylora's interface uses a shared visual system across both editions:
+Veylora TV uses a restrained visual system:
 
 - Deep charcoal and blue-black surfaces.
 - Restrained cyan accents for focus, active controls and status.
@@ -137,7 +135,7 @@ The active delivery programme, work breakdown and acceptance criteria for Phases
 4. **Wallpapers and media library** — API pagination, metadata cache, image loading, rotation, filters and local library refinement.
 5. **Veylora features and Local Hub** — Control Centre, personalisation, homepage layout controls, local bus/news/weather information and optional RoadWatch.
 6. **TV integration and resilience** — reliable offline behaviour, settings fallbacks, error handling, cache recovery, focus restoration and accessible controls.
-7. **Testing and refinement** — target TV, phone, fresh installs, upgrades, offline use, performance and crashes.
+7. **Testing and refinement** — target TV, fresh installs, upgrades, offline use, performance and crashes.
 8. **Final release** — branding, licensing, release builds, installation checks and published APKs.
 
 Features are marked complete only when implemented and tested. The current development builds are not final releases.
