@@ -29,9 +29,10 @@ string_replacements = {
     "open Home Deck": "open Veylora",
 }
 for old, new in string_replacements.items():
-    if old not in text:
+    if old in text:
+        text = text.replace(old, new)
+    elif new not in text:
         raise SystemExit(f"Expected upstream branding text not found: {old}")
-    text = text.replace(old, new)
 strings.write_text(text, encoding="utf-8")
 ET.parse(strings)  # Catch malformed XML before Gradle does.
 
@@ -45,9 +46,10 @@ page_replacements = {
     "Home Deck": "Veylora",
 }
 for old, new in page_replacements.items():
-    if old not in text:
+    if old in text:
+        text = text.replace(old, new)
+    elif new not in text:
         raise SystemExit(f"Expected upstream page text not found: {old}")
-    text = text.replace(old, new)
 link = '<link rel="stylesheet" href="halation.css">' + chr(10)
 if "halation.css" not in text:
     text = text.replace("</head>", link + "</head>", 1)
