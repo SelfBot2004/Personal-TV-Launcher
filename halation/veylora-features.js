@@ -5,7 +5,7 @@
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let catalogue=[], active=false, focusIndex=0, tab='library';
-  const HOTKEYS={183:{label:'RED',name:'SmartTube',packageName:'com.teamsmart.videomanager.tv'},184:{label:'GREEN',name:'Live TV',packageName:null},185:{label:'YELLOW',name:'Media Centre',tab:'media'},186:{label:'BLUE',name:'Stremio',packageName:'com.stremio.one'}};
+  const HOTKEYS={183:{label:'RED',name:'SmartTube',packageName:'com.teamsmart.videomanager.tv'},184:{label:'GREEN',name:'Live TV',packageName:null},186:{label:'BLUE',name:'Stremio',packageName:'com.stremio.one'}};
   let toastTimer=null;
   function notify(message){let n=$('veyloraHotkeyToast');if(!n){n=document.createElement('div');n.id='veyloraHotkeyToast';n.className='veylora-hotkey-toast';document.body.appendChild(n)}n.textContent=message;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2200)}
   function launchHotkey(code){const item=HOTKEYS[code];if(!item)return false;if(item.tab){open(item.tab);return true}const bridge=window.NATIVE;if(typeof bridge?.launchApp==='function'){try{bridge.launchApp(item.packageName||'com.google.android.tvlauncher');return true}catch(_){}}
@@ -48,6 +48,8 @@
       <article class="vp-item"><div class="vp-kind">AUTOMATIC ROTATION</div><strong>${state.paused?'Paused':'Running'}</strong><button data-action="pause">${state.paused?'RESUME':'PAUSE'} ROTATION</button></article>
       <article class="vp-item"><div class="vp-kind">ROTATION INTERVAL</div><strong>${state.interval||15} minutes</strong><button data-action="interval">CHANGE INTERVAL</button></article>
       <article class="vp-item"><div class="vp-kind">ARTWORK MIX</div><strong>${state.filter==='film'?'Films only':state.filter==='tv'?'TV only':'Films and TV'}</strong><button data-action="filter">CHANGE MIX</button></article>
+      <article class="vp-item"><div class="vp-kind">WALLPAPER PURITY</div><strong>${state.purity==='nsfw'?'NSFW only':'SFW only'}</strong><button data-action="purity">TOGGLE SFW / NSFW</button></article>
+      <article class="vp-item"><div class="vp-kind">WALLHAVEN API KEY</div><strong>${state.apiKeyConfigured?'API key saved on this TV':'API key not configured'}</strong><input id="vpWallhavenKey" type="password" autocomplete="off" placeholder="Paste Wallhaven API key" /><button data-action="save-api-key">SAVE API KEY</button></article>
       <article class="vp-item"><div class="vp-kind">VISUAL STYLE</div><strong>${state.style==='all'?'All wallpaper styles':'Cinematic only'}</strong><button data-action="style">CHANGE STYLE</button></article>
       <article class="vp-item"><div class="vp-kind">CATALOGUE SCAN</div><strong>${state.scannedTitles||0} / ${state.totalTitles||0} titles</strong><span class="vp-note">${state.scanInProgress?'Searching in the background':(state.scanErrors||0)+' title searches need retry'}</span></article>
       <article class="vp-item"><div class="vp-kind">LOCAL METADATA CACHE</div><strong>${state.cachedImages||0} images indexed</strong><span class="vp-note">${state.cachedTitles||0} titles with results</span><button data-action="clear-index">CLEAR AND RESCAN</button></article>
@@ -127,6 +129,8 @@
     if(name==='interval')w?.setIntervalMinutes?.(({5:15,15:30,30:60,60:5})[w.getState?.().interval||15]);
     if(name==='filter')w?.setTypeFilter?.(({all:'film',film:'tv',tv:'all'})[w.getState?.().filter||'all']);
     if(name==='style')w?.setStyleFilter?.(w.getState?.().style==='cinematic'?'all':'cinematic');
+    if(name==='purity'){const ok=w?.togglePurityMode?.();notify(ok===false?'Add a Wallhaven API key in Wallpaper settings first':(w?.getState?.().purity==='nsfw'?'NSFW ONLY':'SFW ONLY'));}
+    if(name==='save-api-key'){const input=$('vpWallhavenKey');const ok=w?.setApiKey?.(input?.value||'');if(ok){if(input)input.value='';notify('Wallhaven API key saved on this TV');}else notify('Could not save API key');}
     if(name==='settings')window.NATIVE?.openSettings?.();
     if(name==='clear-index')w?.clearIndex?.();
     if(name==='motion'){const next=!document.documentElement.classList.contains('veylora-reduced-motion');document.documentElement.classList.toggle('veylora-reduced-motion',next);try{localStorage.setItem('veylora-reduced-motion',next?'1':'0')}catch(_){}}
@@ -149,6 +153,7 @@
   document.querySelector('.stage')?.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open();if(e.detail?.id==='veyloraLocalBtn'){open();tab='local';render()}});
   document.addEventListener('keydown',e=>{
     const code=e.keyCode||e.which;
+    if(!active&&code===185){e.preventDefault();e.stopImmediatePropagation();const ok=window.WallhavenBackground?.togglePurityMode?.();notify(ok===false?'Set the Wallhaven API key in Media Centre → Wallpapers':(window.WallhavenBackground?.getState?.().purity==='nsfw'?'NSFW ONLY':'SFW ONLY'));return}
     if(!active&&HOTKEYS[code]){e.preventDefault();e.stopImmediatePropagation();launchHotkey(code);return}
     if(!active)return;
     const k=e.key;
