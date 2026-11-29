@@ -49,7 +49,7 @@ tree.write(tv_manifest, encoding="utf-8", xml_declaration=True)
 
 tv_icon = upstream / "app/src/main/res/drawable/veylora_tv_banner.xml"
 tv_icon.parent.mkdir(parents=True, exist_ok=True)
-tv_icon.write_bytes((root / "app/src/main/res/drawable/veylora_tv_banner.xml").read_bytes())
+tv_icon.write_bytes((root / "halation/veylora-tv-banner.xml").read_bytes())
 
 page = upstream / "app/src/main/assets/www/index.html"
 text = page.read_text(encoding="utf-8")
@@ -94,8 +94,6 @@ features = root / "halation/veylora-features.js"
 PY
 
 # Keep the TV and phone editions on the same catalogue and Veylora visual system.
-mkdir -p "$ROOT/app/src/main/assets"
-cp "$ROOT/halation/catalog/wallhaven-catalog.json" "$ROOT/app/src/main/assets/wallhaven-catalog.json"
 cp "$ROOT/halation/veylora-features.css" "$UPSTREAM/app/src/main/assets/www/veylora-features.css"
 cp "$ROOT/halation/veylora-home.css" "$UPSTREAM/app/src/main/assets/www/halation.css"
 
