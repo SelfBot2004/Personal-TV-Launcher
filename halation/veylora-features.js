@@ -48,6 +48,7 @@
       <article class="vp-item"><div class="vp-kind">AUTOMATIC ROTATION</div><strong>${state.paused?'Paused':'Running'}</strong><button data-action="pause">${state.paused?'RESUME':'PAUSE'} ROTATION</button></article>
       <article class="vp-item"><div class="vp-kind">ROTATION INTERVAL</div><strong>${state.interval||15} minutes</strong><button data-action="interval">CHANGE INTERVAL</button></article>
       <article class="vp-item"><div class="vp-kind">ARTWORK MIX</div><strong>${state.filter==='film'?'Films only':state.filter==='tv'?'TV only':'Films and TV'}</strong><button data-action="filter">CHANGE MIX</button></article>
+      <article class="vp-item"><div class="vp-kind">VISUAL STYLE</div><strong>${state.style==='all'?'All wallpaper styles':'Cinematic only'}</strong><button data-action="style">CHANGE STYLE</button></article>
       <article class="vp-item"><div class="vp-kind">CATALOGUE SCAN</div><strong>${state.scannedTitles||0} / ${state.totalTitles||0} titles</strong><span class="vp-note">${state.scanInProgress?'Searching in the background':(state.scanErrors||0)+' title searches need retry'}</span></article>
       <article class="vp-item"><div class="vp-kind">LOCAL METADATA CACHE</div><strong>${state.cachedImages||0} images indexed</strong><span class="vp-note">${state.cachedTitles||0} titles with results</span><button data-action="clear-index">CLEAR AND RESCAN</button></article>
     </div><p class="vp-note">Wallpapers are loaded progressively. The catalogue index is capped to keep local storage under control; full-resolution images are requested only when selected.</p>`;
@@ -125,6 +126,7 @@
     if(name==='pause')w?.setPaused?.(!(w.getState?.().paused));
     if(name==='interval')w?.setIntervalMinutes?.(({5:15,15:30,30:60,60:5})[w.getState?.().interval||15]);
     if(name==='filter')w?.setTypeFilter?.(({all:'film',film:'tv',tv:'all'})[w.getState?.().filter||'all']);
+    if(name==='style')w?.setStyleFilter?.(w.getState?.().style==='cinematic'?'all':'cinematic');
     if(name==='settings')window.NATIVE?.openSettings?.();
     if(name==='clear-index')w?.clearIndex?.();
     if(name==='motion'){const next=!document.documentElement.classList.contains('veylora-reduced-motion');document.documentElement.classList.toggle('veylora-reduced-motion',next);try{localStorage.setItem('veylora-reduced-motion',next?'1':'0')}catch(_){}}
