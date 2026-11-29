@@ -1,4 +1,4 @@
-name: Veylora Android build
+name: Veylora Android builds
 
 on:
   push:
@@ -31,16 +31,24 @@ jobs:
           accept-android-sdk-licenses: true
 
       - name: Install Android build tools
-        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
 
-      - name: Build Veylora debug APK
+      - name: Build Veylora TV APK
         run: bash ./scripts/build-halation.sh
 
-      - name: Upload APK
+      - name: Build Veylora Mobile APK
+        run: ./third_party/home-deck/gradlew --no-daemon -p "$GITHUB_WORKSPACE" :app:assembleDebug
+
+      - name: Upload Veylora TV APK
         uses: actions/upload-artifact@v4
         with:
-          name: veylora-debug-apk
+          name: veylora-tv-debug-apk
           path: third_party/home-deck/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-# CI pipeline for the Veylora development branch.
+      - name: Upload Veylora Mobile APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: veylora-mobile-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
