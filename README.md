@@ -148,6 +148,8 @@ The two editions have separate application IDs and can be installed side by side
 
 ## Development roadmap
 
+The active delivery programme, work breakdown and acceptance criteria for Phases 1–7 are maintained in [docs/DEVELOPMENT-ROADMAP.md](docs/DEVELOPMENT-ROADMAP.md). Phase 8 final-release work is separate and is not part of the current development scope.
+
 1. **TV foundation and stability** — startup, D-pad navigation, Back behaviour, app launch, scaling and performance.
 2. **Cinematic homepage** — sharp artwork, cohesive typography, layout, subtle transitions and focus treatment.
 3. **Apps and navigation** — app tiles, favourites, app drawer, organisation and reliable launch behaviour.
