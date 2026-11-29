@@ -7,7 +7,7 @@
 
   const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
   const CACHE_KEY = 'veylora-wallhaven-metadata-v1';
-  const MAX_CACHED_IMAGES = 4000;
+  const MAX_CACHED_IMAGES = 1800;
   const MAX_PAGES_PER_TITLE = 100;
   const REQUEST_GAP_MS = 900;
   const RETRY_LIMIT = 3;
@@ -24,6 +24,9 @@
   let requestQueue = [];
   let lastRequestAt = 0;
   let requestGate = Promise.resolve();
+  let scannedTitles = 0;
+  let scanInProgress = false;
+  let scanErrors = 0;
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const unique = items => [...new Map(items.map(item => [item.id, item])).values()];
@@ -74,7 +77,8 @@
       resolutions: catalogue.defaults.resolutions,
       ratios: catalogue.defaults.ratios,
       sorting: catalogue.defaults.sorting,
-      page: String(page)
+      page: String(page),
+      per_page: String(catalogue.defaults.resultsPerPage || 24)
     });
     let lastError;
     for (let attempt = 0; attempt < RETRY_LIMIT; attempt++) {
@@ -129,15 +133,20 @@
         page++;
         if (page % 5 === 0) saveCache();
       } catch (_) {
+        scanErrors++;
         break; // Keep cached/previously fetched results and continue with the next title.
       }
     } while (page <= lastPage);
+    scannedTitles++;
     saveCache();
   }
 
   async function scanCatalogue() {
     if (scanStarted) return;
     scanStarted = true;
+    scanInProgress = true;
+    scannedTitles = 0;
+    scanErrors = 0;
     // A small worker pool keeps the API responsive and avoids a burst of requests.
     let cursor = 0;
     const workers = Array.from({ length: 2 }, async () => {
@@ -147,6 +156,7 @@
       }
     });
     await Promise.all(workers);
+    scanInProgress = false;
   }
 
   function allGroups() {
@@ -244,6 +254,26 @@
     if (!['all', 'film', 'tv'].includes(value)) return;
     typeFilter = value; saveSettings(); showNext();
   }
-  function getState() { return { paused: rotationPaused, interval: rotationIntervalMinutes, filter: typeFilter }; }
-  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, getState };
+  function getState() {
+    return {
+      paused: rotationPaused,
+      interval: rotationIntervalMinutes,
+      filter: typeFilter,
+      cachedImages: [...groups.values()].reduce((sum, items) => sum + items.length, 0),
+      cachedTitles: groups.size,
+      scannedTitles,
+      totalTitles: catalogue && Array.isArray(catalogue.titles) ? catalogue.titles.length : 0,
+      scanInProgress,
+      scanErrors
+    };
+  }
+  function clearIndex() {
+    groups.clear();
+    scannedTitles = 0;
+    scanErrors = 0;
+    scanStarted = false;
+    try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+    if (catalogue) scanCatalogue();
+  }
+  window.WallhavenBackground = { start, rotateNow: showNext, setPaused, setIntervalMinutes, setTypeFilter, getState, clearIndex };
 })();
