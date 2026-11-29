@@ -76,9 +76,10 @@ Screen viewing requires an explicit TV-side capture flow and a streaming transpo
 ## Delivery order
 
 ### Stage A — Product foundation
-- Replace the catalogue-first mockup with an independent mobile information architecture.
-- Build a useful Home dashboard and feature navigation.
-- Add settings, permission explanations, error states and offline behaviour.
+- [x] Replace the catalogue-first landing screen with an independent mobile dashboard and navigation.
+- [x] Keep the catalogue and saved-media list as one part of the app rather than its entire purpose.
+- [x] Add a local autosaving scratchpad that works offline without a TV connection.
+- [ ] Add settings, permission explanations, error states and broader offline behaviour.
 
 ### Stage B — Connection and remote
 - Implement TV receiver discovery and QR/PIN pairing.
@@ -115,4 +116,4 @@ Screen viewing requires an explicit TV-side capture flow and a streaming transpo
 
 ## Current implementation status
 
-The current native Compose phone app is only a basic catalogue/saved-list scaffold. The all-in-one hub, TV receiver, authenticated pairing, file transfer, TV screen viewing, stackable Effects Studio, power tools and widget are planned, not implemented. Do not describe these as working until code and target-device tests confirm them.
+The native Compose phone app now has an independent everyday-hub dashboard, catalogue, saved-media list and an offline autosaving scratchpad. The wider all-in-one hub, TV receiver, authenticated pairing, file transfer, TV screen viewing, stackable Effects Studio, power tools and widget remain planned and are not implemented. Do not describe them as working until code and target-device tests confirm them.
