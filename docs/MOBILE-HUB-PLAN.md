@@ -21,6 +21,20 @@ The phone app is a normal Android application. It must not replace the Android H
    - Display: aspect ratio, crop, stretch, sharpness and simulated display profiles.
 6. **Media & Library** — local media playback, media organisation, saved items and watchlists, separate from any claim to provide streaming content.
 7. **Utilities** — useful small tools such as QR scanning for pairing, clipboard/text send to TV, network/device diagnostics, storage overview, media metadata and optional local notes.
+8. **Everyday power tools** — a privacy-first toolbox for tasks that usually require several separate apps:
+   - Universal share-in/share-out hub, share history and quick actions.
+   - Clipboard organiser with pinned snippets, text cleanup, QR generation and one-tap send to paired TV (clipboard access remains permission- and Android-version-aware).
+   - Batch file tools: rename, move, copy, compress/extract common archives, image resize/compress, PDF merge/split and file hashing.
+   - Duplicate-file finder with a review step before deletion; never auto-delete.
+   - Private local vault for user-selected files, protected by device authentication and encrypted storage.
+   - Document scanner with crop, perspective correction, OCR and searchable PDF export.
+   - Media tools: metadata inspector, subtitle file organiser, audio extraction/conversion where formats and licences permit, and video trim/compress.
+   - Local network toolkit: device discovery with consent, ping/latency checks, Wi-Fi details where Android permits, QR-based Wi-Fi sharing and transfer speed test.
+   - App shortcuts, Android Quick Settings tile and share-sheet target for common Veylora actions.
+   - Optional offline notes, temporary file drop and secure one-time sharing on the local network.
+   - Accessibility helpers: text size preview, image colour sampling, contrast check and read-aloud for selected text.
+
+These are candidates, not a commitment to ship every tool at once. Prioritise reliable, offline-capable features that can be implemented with normal Android permissions. Avoid pretending Veylora can silently read all clipboard contents, inspect other apps, alter system-wide audio or bypass Android scoped-storage and privacy restrictions.
 
 Navigation and the final grouping should be settled after a usable feature inventory and screen-flow design, not by copying the TV tabs.
 
@@ -30,9 +44,26 @@ Build an effects catalogue from a broad range of reputable open-source projects 
 
 For every imported effect or shader, record its upstream URL, author, exact version/commit, licence, required attribution, modifications and compatibility notes. Prefer permissive licences compatible with redistribution; isolate incompatible or unclear material and do not ship it until reviewed. The catalogue should support original Veylora effects as well as properly attributed third-party contributions.
 
-Effects should have human-readable names, short descriptions, category tags, preview thumbnails, adjustable parameters, performance cost and supported input/output types. Provide simple presets and an advanced adjustment view. Never imply an effect works globally over other apps.
+### Effect stacks and editing controls
 
-Use AndroidX Media3 for playback and export where appropriate, with a custom GPU/shader pipeline for effects not covered by built-ins. Keep preview and export behaviour aligned where possible. Mark unsupported sources honestly: DRM-protected playback, external players and arbitrary third-party apps cannot be assumed to expose frames to Veylora.
+Effects are non-destructive, stackable nodes in an ordered processing chain. Users must be able to:
+
+- Add multiple effects and reorder them with drag-and-drop; processing order must be visible and predictable.
+- Enable/disable each effect with a bypass switch, remove it, duplicate it and reset its parameters.
+- Adjust each effect independently using clearly labelled sliders, toggles, numeric values and colour pickers where appropriate.
+- Set per-effect opacity/intensity, blend mode where supported, and optional masks/regions so an effect can target only part of the image.
+- Expand an effect to reveal simple controls first, with advanced controls available on demand.
+- Compare before/after, bypass the whole stack, solo/preview a single effect, and undo/redo changes.
+- Save named stacks as presets, favourite them, duplicate/rename/delete them, and import/export portable preset files.
+- Apply a stack to a still image or video, and optionally save reusable looks for live camera input where supported.
+- Show estimated performance cost and warn when a stack is too demanding; offer draft/standard/high preview quality and render at the best supported export quality.
+- Keep project state autosaved, with a clear reset-to-original action.
+
+The editor should offer both a quick mode (choose a look, adjust strength) and an advanced mode (ordered effect stack and detailed controls). Keyframe animation of supported parameters is a later capability, not a prerequisite for the first usable release.
+
+Effects should have human-readable names, short descriptions, category tags, preview thumbnails, adjustable parameters, performance cost and supported input/output types. The stack model should be data-driven so new effects can be added without redesigning the editor. Keep effect metadata separate from shader implementation.
+
+Use AndroidX Media3 for playback and export where appropriate, with a custom GPU/shader pipeline for effects not covered by built-ins. Media3 supports ordered video-effect sequences and previewing effects through ExoPlayer; custom GL shader programs can provide bespoke CRT/VHS looks. Keep preview and export behaviour aligned where possible. Mark unsupported sources honestly: DRM-protected playback, external players and arbitrary third-party apps cannot be assumed to expose frames to Veylora.
 
 ## TV viewing and connection architecture
 
@@ -64,13 +95,18 @@ Screen viewing requires an explicit TV-side capture flow and a streaming transpo
 - Create the effect catalogue schema and licence register.
 - Build preview player and shader pipeline.
 - Add CRT, VHS, film, glitch and colour effects in labelled groups.
-- Add sliders/toggles, presets, favourites and export.
+- Implement ordered, editable effect stacks: drag reorder, per-effect bypass, duplicate/remove/reset, intensity, blend mode and masks where supported.
+- Add before/after, single-effect preview, undo/redo, autosave and named stack presets.
+- Add sliders/toggles, favourites and export.
+- Add image and video workflows first; camera/live input only where supported.
 - Benchmark on the user's phone; provide low/medium/high quality modes.
 
 ### Stage E — TV View and utilities
 - Implement TV-side capture consent and receiver.
 - Stream to the phone with adaptive quality and visible latency/quality state.
 - Add QR, clipboard/text send, diagnostics and other useful utilities based on actual demand.
+- Add selected everyday power tools: batch file operations, archive support, duplicate review, document scanning/OCR, media metadata and local network diagnostics.
+- Add Android share-sheet and Quick Settings integrations where useful and permitted.
 
 ### Stage F — integration and validation
 - Test on the user's Android phone and Toshiba Android TV 11.
@@ -79,4 +115,4 @@ Screen viewing requires an explicit TV-side capture flow and a streaming transpo
 
 ## Current implementation status
 
-The current native Compose phone app is only a basic catalogue/saved-list scaffold. The all-in-one hub, TV receiver, authenticated pairing, file transfer, TV screen viewing, Effects Studio and widget are planned, not implemented. Do not describe these as working until code and target-device tests confirm them.
+The current native Compose phone app is only a basic catalogue/saved-list scaffold. The all-in-one hub, TV receiver, authenticated pairing, file transfer, TV screen viewing, stackable Effects Studio, power tools and widget are planned, not implemented. Do not describe these as working until code and target-device tests confirm them.
