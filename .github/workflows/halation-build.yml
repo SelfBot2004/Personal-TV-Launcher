@@ -47,9 +47,6 @@ jobs:
       - name: Build Veylora TV APK
         run: bash ./scripts/build-halation.sh
 
-      - name: Build Veylora Mobile APK
-        run: ./third_party/home-deck/gradlew --no-daemon -p "$GITHUB_WORKSPACE" :app:assembleDebug
-
       - name: Upload Veylora TV APK
         uses: actions/upload-artifact@v4
         with:
@@ -57,9 +54,3 @@ jobs:
           path: third_party/home-deck/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Upload Veylora Mobile APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: veylora-mobile-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
