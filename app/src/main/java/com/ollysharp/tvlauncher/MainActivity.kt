@@ -32,7 +32,7 @@ private data class MediaTitle(val title: String, val type: String) {
  val kind: String get() = if (type == "tv") "TV SERIES" else "FILM"
 }
 private enum class MobileTab(val label: String, val glyph: String) {
- Home("Home", "⌂"), Browse("Browse", "⌕"), Library("Library", "☆"), Settings("Settings", "⚙")
+ Home("Home", "⌂"), Browse("Browse", "⌕"), Library("Library", "☆"), Notes("Notes", "✎"), Settings("Settings", "⚙")
 }
 
 class MainActivity : ComponentActivity() {
@@ -60,15 +60,22 @@ class MainActivity : ComponentActivity() {
     background = Night, surface = Panel, onBackground = Color(0xFFF2F6FA),
     onSurface = Color(0xFFF2F6FA), onSurfaceVariant = Muted
    )) {
-    VeyloraApp(catalogue, saved) { prefs.edit().putStringSet("saved_titles", it.toSet()).apply() }
+    VeyloraApp(
+     catalogue,
+     saved,
+     prefs.getString("scratch_note", "").orEmpty(),
+     { prefs.edit().putStringSet("saved_titles", it.toSet()).apply() },
+     { prefs.edit().putString("scratch_note", it).apply() }
+    )
    }
   }
  }
 }
 
 @Composable
-private fun VeyloraApp(catalogue: List<MediaTitle>, initialSaved: Set<String>, persist: (Set<String>) -> Unit) {
+private fun VeyloraApp(catalogue: List<MediaTitle>, initialSaved: Set<String>, initialNote: String, persist: (Set<String>) -> Unit, persistNote: (String) -> Unit) {
  var tab by remember { mutableStateOf(MobileTab.Home) }
+ var noteText by remember { mutableStateOf(initialNote) }
  val saved = remember { mutableStateListOf<String>().apply { addAll(initialSaved) } }
  fun toggle(title: String) {
   if (saved.contains(title)) saved.remove(title) else saved.add(title)
@@ -88,6 +95,7 @@ private fun VeyloraApp(catalogue: List<MediaTitle>, initialSaved: Set<String>, p
     MobileTab.Home -> HomeScreen(saved.size, catalogue.size, { tab = MobileTab.Browse }, { tab = MobileTab.Library })
     MobileTab.Browse -> BrowseScreen(catalogue, saved.toSet(), ::toggle)
     MobileTab.Library -> LibraryScreen(catalogue.filter { saved.contains(it.title) }, ::toggle, { tab = MobileTab.Browse })
+    MobileTab.Notes -> NotesScreen(noteText) { noteText = it; persistNote(it) }
     MobileTab.Settings -> SettingsScreen(catalogue.size)
    }
   }
@@ -188,6 +196,25 @@ private fun MediaRow(item: MediaTitle, isSaved: Boolean, toggle: () -> Unit) {
    Text(if (isSaved) "SAVED" else "＋ SAVE", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold,
     modifier = Modifier.clickable(onClick = toggle).padding(8.dp))
   }
+ }
+}
+
+
+@Composable
+private fun NotesScreen(note: String, onNoteChange: (String) -> Unit) {
+ Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+  Text("Quick note", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+  Text("A private scratchpad stored on this phone.", color = Muted, fontSize = 13.sp)
+  OutlinedTextField(
+   value = note,
+   onValueChange = onNoteChange,
+   modifier = Modifier.fillMaxWidth().weight(1f),
+   label = { Text("Write something…") },
+   placeholder = { Text("Ideas, reminders, snippets or anything worth keeping.") },
+   minLines = 10,
+   maxLines = 30
+  )
+  Text("Saved automatically on this device. No account or TV connection required.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
  }
 }
 
