@@ -23,7 +23,7 @@ The visual direction is deliberately restrained: the artwork should do most of t
 
 ## Wallpaper catalogue
 
-The catalogue currently contains **121 films and 27 television series**. The selected titles and Wallhaven search settings are recorded in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json).
+The catalogue currently contains **121 films and 27 television series**. The selected titles and Wallhaven search settings are recorded in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json). The TV build now includes a progressive Wallhaven engine: it searches each title, follows result pagination, caches wallpaper metadata, and crossfades randomly selected 4K images into the full-screen background on a 15-minute interval.
 
 The intended search policy is:
 
@@ -42,7 +42,7 @@ The intended search policy is:
 
 The full implementation must paginate through every result page, deduplicate by Wallhaven image ID, and download in controlled batches. It must not attempt to download the entire catalogue on first launch. Cache limits, retry/backoff, storage visibility and a way to manage downloads are part of the planned implementation.
 
-**Important:** the catalogue settings are configuration, not a claim that the wallpaper engine is already complete. Wallpaper images remain the property of their respective creators and are subject to each image's licence and usage terms. Wallhaven is a discovery source, not the copyright owner of every image.
+**Important:** the engine is integrated into the TV build, but its live API behaviour and image rotation still require testing on the Digihome television. Wallpaper images remain the property of their respective creators and are subject to each image's licence and usage terms. Wallhaven is a discovery source, not the copyright owner of every image.
 
 ## Build
 
