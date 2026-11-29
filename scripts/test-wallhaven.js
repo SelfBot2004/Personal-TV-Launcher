@@ -76,7 +76,7 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
   const pending = pendingImages[0];
 
   assert.equal(context.window.WallhavenBackground.setApiKey('replacement-secret'), true);
-  assert.deepEqual(nativeCalls, ['replacement-secret'], 'Android bridge should receive the key');
+  assert.deepEqual(nativeCalls, ['legacy-key', 'replacement-secret'], 'Android bridge should receive migrated and newly saved keys');
   assert.equal([...storage.keys()].some(k => k.includes('api-key')), false, 'API key must not be stored in localStorage');
 
   assert.equal(context.window.WallhavenBackground.togglePurityMode(), true);
