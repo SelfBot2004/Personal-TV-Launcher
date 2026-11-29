@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "provider": "Wallhaven",
+  "endpoint": "https://wallhaven.cc/api/v1/search",
+  "defaults": {
+    "categories": "100",
+    "purity": "100",
+    "resolutions": "3840x2160",
+    "ratios": "16x9",
+    "sorting": "relevance",
+    "resultsPerPage": 24,
+    "pagination": "all",
+    "rotationIntervalMinutes": 15,
+    "shuffleAcrossTitles": true,
+    "noResolutionFallback": true,
+    "deduplicateBy": "wallhavenId",
+    "cacheMode": "progressive",
+    "downloadOnStartup": false
+  },
+  "titles": [
+    {
+      "type": "film",
+      "title": "Iron Man",
+      "query": "Iron Man"
+    },
+    {
+      "type": "film",
+      "title": "The Avengers",
+      "query": "The Avengers"
+    },
+    {
+      "type": "film",
+      "title": "Guardians of the Galaxy",
+      "query": "Guardians of the Galaxy"
+    },
+    {
+      "type": "film",
+      "title": "Doctor Strange",
+      "query": "Doctor Strange"
+    },
+    {
+      "type": "film",
+      "title": "Avengers: Endgame",
+      "query": "Avengers: Endgame"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: No Way Home",
+      "query": "Spider-Man: No Way Home"
+    },
+    {
+      "type": "film",
+      "title": "Doctor Strange in the Multiverse of Madness",
+      "query": "Doctor Strange in the Multiverse of Madness"
+    },
+    {
+      "type": "film",
+      "title": "The Fantastic Four: First Steps",
+      "query": "The Fantastic Four: First Steps"
+    },
+    {
+      "type": "film",
+      "title": "Man of Steel",
+      "query": "Man of Steel"
+    },
+    {
+      "type": "film",
+      "title": "Batman v Superman: Dawn of Justice",
+      "query": "Batman v Superman: Dawn of Justice"
+    },
+    {
+      "type": "film",
+      "title": "Zack Snyder's Justice League",
+      "query": "Zack Snyder's Justice League"
+    },
+    {
+      "type": "film",
+      "title": "The Dark Knight Rises",
+      "query": "The Dark Knight Rises"
+    },
+    {
+      "type": "film",
+      "title": "Joker",
+      "query": "Joker"
+    },
+    {
+      "type": "film",
+      "title": "The Amazing Spider-Man",
+      "query": "The Amazing Spider-Man"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Across the Spider-Verse",
+      "query": "Spider-Man: Across the Spider-Verse"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Into the Spider-Verse",
+      "query": "Spider-Man: Into the Spider-Verse"
+    },
+    {
+      "type": "film",
+      "title": "Deadpool",
+      "query": "Deadpool"
+    },
+    {
+      "type": "film",
+      "title": "Logan",
+      "query": "Logan"
+    },
+    {
+      "type": "film",
+      "title": "The Truman Show",
+      "query": "The Truman Show"
+    },
+    {
+      "type": "film",
+      "title": "Shaun of the Dead",
+      "query": "Shaun of the Dead"
+    },
+    {
+      "type": "film",
+      "title": "Hot Fuzz",
+      "query": "Hot Fuzz"
+    },
+    {
+      "type": "film",
+      "title": "Rush",
+      "query": "Rush"
+    },
+    {
+      "type": "film",
+      "title": "Thor: Ragnarok",
+      "query": "Thor: Ragnarok"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Homecoming",
+      "query": "Spider-Man: Homecoming"
+    },
+    {
+      "type": "tv",
+      "title": "The Boys",
+      "query": "The Boys"
+    },
+    {
+      "type": "tv",
+      "title": "Peacemaker",
+      "query": "Peacemaker"
+    },
+    {
+      "type": "tv",
+      "title": "Breaking Bad",
+      "query": "Breaking Bad"
+    },
+    {
+      "type": "tv",
+      "title": "Better Call Saul",
+      "query": "Better Call Saul"
+    },
+    {
+      "type": "tv",
+      "title": "Trailer Park Boys",
+      "query": "Trailer Park Boys"
+    },
+    {
+      "type": "tv",
+      "title": "Invincible",
+      "query": "Invincible"
+    },
+    {
+      "type": "tv",
+      "title": "The Simpsons",
+      "query": "The Simpsons"
+    },
+    {
+      "type": "tv",
+      "title": "South Park",
+      "query": "South Park"
+    },
+    {
+      "type": "tv",
+      "title": "The Orville",
+      "query": "The Orville"
+    },
+    {
+      "type": "tv",
+      "title": "Mr. Robot",
+      "query": "Mr. Robot"
+    },
+    {
+      "type": "film",
+      "title": "Interstellar",
+      "query": "Interstellar"
+    },
+    {
+      "type": "film",
+      "title": "Captain America: The First Avenger",
+      "query": "Captain America: The First Avenger"
+    },
+    {
+      "type": "film",
+      "title": "Iron Man 2",
+      "query": "Iron Man 2"
+    },
+    {
+      "type": "film",
+      "title": "Iron Man 3",
+      "query": "Iron Man 3"
+    },
+    {
+      "type": "film",
+      "title": "Captain America: The Winter Soldier",
+      "query": "Captain America: The Winter Soldier"
+    },
+    {
+      "type": "film",
+      "title": "Avengers: Age of Ultron",
+      "query": "Avengers: Age of Ultron"
+    },
+    {
+      "type": "film",
+      "title": "Ant-Man",
+      "query": "Ant-Man"
+    },
+    {
+      "type": "film",
+      "title": "Captain America: Civil War",
+      "query": "Captain America: Civil War"
+    },
+    {
+      "type": "film",
+      "title": "Guardians of the Galaxy Vol. 2",
+      "query": "Guardians of the Galaxy Vol. 2"
+    },
+    {
+      "type": "film",
+      "title": "Black Panther",
+      "query": "Black Panther"
+    },
+    {
+      "type": "film",
+      "title": "Avengers: Infinity War",
+      "query": "Avengers: Infinity War"
+    },
+    {
+      "type": "film",
+      "title": "Ant-Man and the Wasp",
+      "query": "Ant-Man and the Wasp"
+    },
+    {
+      "type": "film",
+      "title": "Spider-Man: Far From Home",
+      "query": "Spider-Man: Far From Home"
+    },
+    {
+      "type": "film",
+      "title": "Thor: Love and Thunder",
+      "query": "Thor: Love and Thunder"
+    },
+    {
+      "type": "film",
+      "title": "Ant-Man and the Wasp: Quantumania",
+      "query": "Ant-Man and the Wasp: Quantumania"
+    },
+    {
+      "type": "film",
+      "title": "Guardians of the Galaxy Vol. 3",
+      "query": "Guardians of the Galaxy Vol. 3"
+    },
+    {
+      "type": "film",
+      "title": "Deadpool & Wolverine",
+      "query": "Deadpool & Wolverine"
+    },
+    {
+      "type": "film",
+      "title": "Thunderbolts*",
+      "query": "Thunderbolts*"
+    },
+    {
+      "type": "film",
+      "title": "Suicide Squad",
+      "query": "Suicide Squad"
+    },
+    {
+      "type": "film",
+      "title": "Wonder Woman",
+      "query": "Wonder Woman"
+    },
+    {
+      "type": "film",
+      "title": "Justice League",
+      "query": "Justice League"
+    },
+    {
+      "type": "film",
+      "title": "Aquaman",
+      "query": "Aquaman"
+    },
+    {
+      "type": "film",
+      "title": "Shazam!",
+      "query": "Shazam!"
+    },
+    {
+      "type": "film",
+      "title": "Wonder Woman 1984",
+      "query": "Wonder Woman 1984"
+    },
+    {
+      "type": "film",
+      "title": "The Suicide Squad",
+      "query": "The Suicide Squad"
+    },
+    {
+      "type": "film",
+      "title": "Black Adam",
+      "query": "Black Adam"
+    },
+    {
+      "type": "film",
+      "title": "Shazam! Fury of the Gods",
+      "query": "Shazam! Fury of the Gods"
+    },
+    {
+      "type": "film",
+      "title": "Superman",
+      "query": "Superman"
+    },
+    {
+      "type": "film",
+      "title": "The Batman",
+      "query": "The Batman"
+    },
+    {
+      "type": "film",
+      "title": "The Dark Knight",
+      "query": "The Dark Knight"
+    },
+    {
+      "type": "film",
+      "title": "Batman Begins",
+      "query": "Batman Begins"
+    },
+    {
+      "type": "film",
+      "title": "Joker: Folie à Deux",
+      "query": "Joker: Folie à Deux"
+    },
+    {
+      "type": "film",
+      "title": "X-Men",
+      "query": "X-Men"
+    },
+    {
+      "type": "film",
+      "title": "X2",
+      "query": "X2"
+    },
+    {
+      "type": "film",
+      "title": "X-Men: The Last Stand",
+      "query": "X-Men: The Last Stand"
+    },
+    {
+      "type": "film",
+      "title": "Venom",
+      "query": "Venom"
+    },
+    {
+      "type": "film",
+      "title": "Step Brothers",
+      "query": "Step Brothers"
+    },
+    {
+      "type": "film",
+      "title": "The 40-Year-Old Virgin",
+      "query": "The 40-Year-Old Virgin"
+    },
+    {
+      "type": "film",
+      "title": "Superbad",
+      "query": "Superbad"
+    },
+    {
+      "type": "film",
+      "title": "Anchorman: The Legend of Ron Burgundy",
+      "query": "Anchorman: The Legend of Ron Burgundy"
+    },
+    {
+      "type": "film",
+      "title": "The Incredible Burt Wonderstone",
+      "query": "The Incredible Burt Wonderstone"
+    },
+    {
+      "type": "film",
+      "title": "The Interview",
+      "query": "The Interview"
+    },
+    {
+      "type": "film",
+      "title": "Wayne's World",
+      "query": "Wayne's World"
+    },
+    {
+      "type": "film",
+      "title": "Wayne's World 2",
+      "query": "Wayne's World 2"
+    },
+    {
+      "type": "film",
+      "title": "The Inbetweeners Movie",
+      "query": "The Inbetweeners Movie"
+    },
+    {
+      "type": "film",
+      "title": "Rush Hour",
+      "query": "Rush Hour"
+    },
+    {
+      "type": "film",
+      "title": "Rush Hour 2",
+      "query": "Rush Hour 2"
+    },
+    {
+      "type": "film",
+      "title": "Rush Hour 3",
+      "query": "Rush Hour 3"
+    },
+    {
+      "type": "film",
+      "title": "Dumb and Dumber",
+      "query": "Dumb and Dumber"
+    },
+    {
+      "type": "film",
+      "title": "Liar Liar",
+      "query": "Liar Liar"
+    },
+    {
+      "type": "film",
+      "title": "21 Jump Street",
+      "query": "21 Jump Street"
+    },
+    {
+      "type": "film",
+      "title": "Once Upon a Time in Hollywood",
+      "query": "Once Upon a Time in Hollywood"
+    },
+    {
+      "type": "film",
+      "title": "Top Gun: Maverick",
+      "query": "Top Gun: Maverick"
+    },
+    {
+      "type": "film",
+      "title": "The Fast and the Furious",
+      "query": "The Fast and the Furious"
+    },
+    {
+      "type": "film",
+      "title": "2 Fast 2 Furious",
+      "query": "2 Fast 2 Furious"
+    },
+    {
+      "type": "film",
+      "title": "The Fast and the Furious: Tokyo Drift",
+      "query": "The Fast and the Furious: Tokyo Drift"
+    },
+    {
+      "type": "film",
+      "title": "Fast Five",
+      "query": "Fast Five"
+    },
+    {
+      "type": "film",
+      "title": "Bullet Train",
+      "query": "Bullet Train"
+    },
+    {
+      "type": "film",
+      "title": "Oppenheimer",
+      "query": "Oppenheimer"
+    },
+    {
+      "type": "film",
+      "title": "Elvis",
+      "query": "Elvis"
+    },
+    {
+      "type": "film",
+      "title": "8 Mile",
+      "query": "8 Mile"
+    },
+    {
+      "type": "film",
+      "title": "The Martian",
+      "query": "The Martian"
+    },
+    {
+      "type": "film",
+      "title": "Back to the Future",
+      "query": "Back to the Future"
+    },
+    {
+      "type": "film",
+      "title": "Back to the Future Part II",
+      "query": "Back to the Future Part II"
+    },
+    {
+      "type": "film",
+      "title": "Back to the Future Part III",
+      "query": "Back to the Future Part III"
+    },
+    {
+      "type": "film",
+      "title": "Men in Black",
+      "query": "Men in Black"
+    },
+    {
+      "type": "film",
+      "title": "Toy Story",
+      "query": "Toy Story"
+    },
+    {
+      "type": "film",
+      "title": "Toy Story 2",
+      "query": "Toy Story 2"
+    },
+    {
+      "type": "film",
+      "title": "Toy Story 3",
+      "query": "Toy Story 3"
+    },
+    {
+      "type": "film",
+      "title": "Cars",
+      "query": "Cars"
+    },
+    {
+      "type": "film",
+      "title": "Cars 2",
+      "query": "Cars 2"
+    },
+    {
+      "type": "film",
+      "title": "WALL-E",
+      "query": "WALL-E"
+    },
+    {
+      "type": "film",
+      "title": "The Lego Movie",
+      "query": "The Lego Movie"
+    },
+    {
+      "type": "film",
+      "title": "Despicable Me",
+      "query": "Despicable Me"
+    },
+    {
+      "type": "film",
+      "title": "Despicable Me 3",
+      "query": "Despicable Me 3"
+    },
+    {
+      "type": "film",
+      "title": "Megamind",
+      "query": "Megamind"
+    },
+    {
+      "type": "film",
+      "title": "Rio",
+      "query": "Rio"
+    },
+    {
+      "type": "film",
+      "title": "Kung Fu Panda 2",
+      "query": "Kung Fu Panda 2"
+    },
+    {
+      "type": "film",
+      "title": "Monsters University",
+      "query": "Monsters University"
+    },
+    {
+      "type": "film",
+      "title": "Big Hero 6",
+      "query": "Big Hero 6"
+    },
+    {
+      "type": "film",
+      "title": "Minions",
+      "query": "Minions"
+    },
+    {
+      "type": "film",
+      "title": "The Super Mario Bros. Movie",
+      "query": "The Super Mario Bros. Movie"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Philosopher's Stone",
+      "query": "Harry Potter and the Philosopher's Stone"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Chamber of Secrets",
+      "query": "Harry Potter and the Chamber of Secrets"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Prisoner of Azkaban",
+      "query": "Harry Potter and the Prisoner of Azkaban"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Goblet of Fire",
+      "query": "Harry Potter and the Goblet of Fire"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Order of the Phoenix",
+      "query": "Harry Potter and the Order of the Phoenix"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Half-Blood Prince",
+      "query": "Harry Potter and the Half-Blood Prince"
+    },
+    {
+      "type": "film",
+      "title": "Harry Potter and the Deathly Hallows: Part 2",
+      "query": "Harry Potter and the Deathly Hallows: Part 2"
+    },
+    {
+      "type": "film",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "query": "The Lord of the Rings: The Fellowship of the Ring"
+    },
+    {
+      "type": "film",
+      "title": "Grease",
+      "query": "Grease"
+    },
+    {
+      "type": "film",
+      "title": "Footloose",
+      "query": "Footloose"
+    },
+    {
+      "type": "film",
+      "title": "Dirty Dancing",
+      "query": "Dirty Dancing"
+    },
+    {
+      "type": "film",
+      "title": "Bohemian Rhapsody",
+      "query": "Bohemian Rhapsody"
+    },
+    {
+      "type": "film",
+      "title": "Home Alone",
+      "query": "Home Alone"
+    },
+    {
+      "type": "film",
+      "title": "Home Alone 2: Lost in New York",
+      "query": "Home Alone 2: Lost in New York"
+    },
+    {
+      "type": "film",
+      "title": "How the Grinch Stole Christmas",
+      "query": "How the Grinch Stole Christmas"
+    },
+    {
+      "type": "tv",
+      "title": "American Dad!",
+      "query": "American Dad!"
+    },
+    {
+      "type": "tv",
+      "title": "Barry",
+      "query": "Barry"
+    },
+    {
+      "type": "tv",
+      "title": "Family Guy",
+      "query": "Family Guy"
+    },
+    {
+      "type": "tv",
+      "title": "The Big Bang Theory",
+      "query": "The Big Bang Theory"
+    },
+    {
+      "type": "tv",
+      "title": "Brooklyn Nine-Nine",
+      "query": "Brooklyn Nine-Nine"
+    },
+    {
+      "type": "tv",
+      "title": "The IT Crowd",
+      "query": "The IT Crowd"
+    },
+    {
+      "type": "tv",
+      "title": "Bad Education",
+      "query": "Bad Education"
+    },
+    {
+      "type": "tv",
+      "title": "My Name Is Earl",
+      "query": "My Name Is Earl"
+    },
+    {
+      "type": "tv",
+      "title": "The Flash (2014)",
+      "query": "The Flash (2014)"
+    },
+    {
+      "type": "tv",
+      "title": "Superman & Lois",
+      "query": "Superman & Lois"
+    },
+    {
+      "type": "tv",
+      "title": "The Inbetweeners",
+      "query": "The Inbetweeners"
+    },
+    {
+      "type": "tv",
+      "title": "Loki",
+      "query": "Loki"
+    },
+    {
+      "type": "tv",
+      "title": "WandaVision",
+      "query": "WandaVision"
+    },
+    {
+      "type": "tv",
+      "title": "Moon Knight",
+      "query": "Moon Knight"
+    },
+    {
+      "type": "tv",
+      "title": "Peaky Blinders",
+      "query": "Peaky Blinders"
+    },
+    {
+      "type": "tv",
+      "title": "Futurama",
+      "query": "Futurama"
+    },
+    {
+      "type": "tv",
+      "title": "Rick and Morty",
+      "query": "Rick and Morty"
+    }
+  ]
+}
