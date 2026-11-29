@@ -727,6 +727,36 @@
       "type": "tv",
       "title": "The Inbetweeners",
       "query": "The Inbetweeners"
+    },
+    {
+      "type": "tv",
+      "title": "Loki",
+      "query": "Loki"
+    },
+    {
+      "type": "tv",
+      "title": "WandaVision",
+      "query": "WandaVision"
+    },
+    {
+      "type": "tv",
+      "title": "Moon Knight",
+      "query": "Moon Knight"
+    },
+    {
+      "type": "tv",
+      "title": "Peaky Blinders",
+      "query": "Peaky Blinders"
+    },
+    {
+      "type": "tv",
+      "title": "Futurama",
+      "query": "Futurama"
+    },
+    {
+      "type": "tv",
+      "title": "Rick and Morty",
+      "query": "Rick and Morty"
     }
   ]
 }
