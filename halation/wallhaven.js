@@ -237,7 +237,6 @@
       return;
     }
 
-    readCache();
     try {
       const settings = JSON.parse(localStorage.getItem('veylora-wallpaper-settings') || '{}');
       rotationPaused = !!settings.paused;
@@ -246,6 +245,8 @@
       styleFilter = ['cinematic', 'all'].includes(settings.style) ? settings.style : 'cinematic';
       purityMode = settings.purity === 'nsfw' ? 'nsfw' : 'sfw';
     } catch (_) {}
+    // Load only the cache matching the restored purity and style settings.
+    readCache();
     showNext();
     scheduleRotation();
     scanCatalogue();
