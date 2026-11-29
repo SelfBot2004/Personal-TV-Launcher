@@ -141,6 +141,17 @@ if "public String wallhavenApiKey()" not in bridge_text:
         raise SystemExit("Bridge method anchor changed")
     bridge_text = bridge_text.replace(method_anchor, secure_methods + method_anchor, 1)
 
+device_marker = '        put(o, "name", name != null ? name : android.os.Build.MODEL);\n'
+device_add = '''        put(o, "manufacturer", android.os.Build.MANUFACTURER);
+        put(o, "model", android.os.Build.MODEL);
+        put(o, "androidVersion", android.os.Build.VERSION.RELEASE);
+        put(o, "sdk", android.os.Build.VERSION.SDK_INT);
+'''
+if 'put(o, "androidVersion", android.os.Build.VERSION.RELEASE);' not in bridge_text:
+    if device_marker not in bridge_text:
+        raise SystemExit("Home Deck device bridge anchor changed")
+    bridge_text = bridge_text.replace(device_marker, device_marker + device_add, 1)
+
 external_method = """
     // Opens only verified public information sources used by the Local Hub.
     @JavascriptInterface
