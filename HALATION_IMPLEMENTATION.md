@@ -1,47 +1,46 @@
-# Halation implementation notes
+# Cineglint implementation notes
 
-## Selected base
+## Project identity
 
-Use [Home Deck](https://github.com/glidiandev/home-deck) as the Android TV launcher foundation, then rebrand and extend it as Halation. Preserve its app discovery, D-pad navigation, HDMI inputs, settings, music information and screensaver behaviour wherever possible.
+Cineglint is the product name for this Android TV launcher. The development branch remains `halation/home-deck-foundation` for continuity; it does not change the product name.
 
-Home Deck is distributed under the MIT License. Its upstream copyright and license notice must remain with substantial copied portions. Its bundled app-logo artwork is separately described by the upstream project and is not covered by the MIT license.
+## Foundation
+
+Use [Home Deck](https://github.com/glidiandev/home-deck) as the Android TV launcher foundation, preserving its working app discovery, D-pad navigation, HDMI inputs, settings, music information and screensaver behaviour wherever possible.
+
+Home Deck is distributed under the MIT License. Retain its upstream copyright and licence notice. Its bundled app-logo artwork is fan art of third-party marks and is not covered by the MIT licence. The individual fonts are under the SIL Open Font License 1.1 with licence files beside them.
+
+Home Deck's own credits acknowledge Glidian's earlier KIDŌ project, Gathin's cleanyourtv, fixes by dineshalphaque, four SIL OFL typefaces, and Open-Meteo weather data.
 
 ## Existing project safety
 
-- The existing `main` branch is the untouched Personal TV prototype.
+- The original `main` branch remains the Personal TV prototype.
 - Work is isolated on `halation/home-deck-foundation`.
-- Do not replace `main` or discard existing project files.
-- Keep the first working build bootable before adding the wallpaper service.
-
-## Halation direction
-
-- Product name: Halation.
-- Android TV 11 target: Digihome 50T21UHDA.
-- Cinematic full-screen artwork, cyan-accented focus treatment and restrained halation/CRT styling.
-- Keep remote/D-pad navigation first-class.
-- Preserve Home Deck's core launcher features.
+- Home Deck is pinned as a Git submodule; do not remove or rewrite its history.
+- Do not overwrite `main` or discard any existing work.
 
 ## Wallhaven catalogue
 
-The machine-readable title list and search policy live in `halation/catalog/wallhaven-catalog.json`.
+The machine-readable title list and search policy are in `halation/catalog/wallhaven-catalog.json`.
 
-- Search every available result for each selected title, paginating until Wallhaven reports the final page.
+- Search all available results for every selected title, paginating to the final page.
 - General category only; SFW only.
-- Exact 3840×2160 resolution and 16:9 ratio only; never fall back to smaller images.
-- Shuffle across the selected titles; rotate every 15 minutes.
+- Exact 3840×2160 and 16:9 only; no lower-resolution fallback.
+- Shuffle across selected titles and rotate every 15 minutes.
 - Deduplicate by Wallhaven ID.
-- Discover metadata first and download progressively in controlled batches. Never start a 32-title bulk download on first launch.
-- Keep cache size/storage management and retry/backoff in the eventual downloader.
+- Fetch metadata first, then download progressively in controlled batches.
+- Do not launch a 32-title bulk download on first app start.
+- Implement cache size controls, storage visibility and retry/backoff.
 
 ## Implementation order
 
-1. Establish a safe Home Deck source import into this repository, retaining upstream attribution and required font licences.
-2. Confirm the imported Android project builds before visual changes.
-3. Rebrand package/app labels and apply the Halation visual system without removing working launcher features.
-4. Add Wallhaven search, pagination and metadata persistence.
-5. Add progressive image caching, deduplication, storage controls and 15-minute rotation.
-6. Build and test on Android TV 11, especially D-pad focus, HOME handling and app launch.
+1. Import/build the pinned Home Deck foundation safely.
+2. Apply the Cineglint identity while preserving working launcher functions.
+3. Confirm the Android project builds.
+4. Implement Wallhaven search, pagination and metadata persistence.
+5. Add progressive caching, deduplication, storage controls and 15-minute rotation.
+6. Test on Android TV 11, especially D-pad focus, HOME handling, app launch, HDMI inputs and performance.
 
 ## Current status
 
-The development branch and initial Wallhaven catalogue configuration are in place. The Home Deck source has been inspected, but has not yet been copied into this repository. The GitHub connector cannot directly reuse blobs from another repository, so the source import needs a transfer route that preserves binary assets and the upstream project structure.
+The development branch, pinned upstream submodule, Wallhaven catalogue configuration and GitHub Actions build workflow are in place. The first debug APK build succeeded. The Wallhaven API search, complete pagination, download queue, cache manager and wallpaper rotation are not yet implemented or tested.
