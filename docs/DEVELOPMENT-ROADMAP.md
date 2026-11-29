@@ -1,158 +1,99 @@
-# Veylora development programme — through Phase 7
+# Veylora TV development programme — Phases 1–7
 
-This is the active delivery plan for the development branch. It covers both applications while keeping them separate: Veylora TV remains a remote-first launcher; Veylora Mobile remains an independent, touch-first utility and media hub.
+This roadmap applies only to the Android TV launcher in this repository. Veylora Mobile is an independent project in [its own repository](https://github.com/SelfBot2004/Tv-launcher-app), with a separate codebase and build workflow.
 
-**Scope boundary:** work through Phase 7 (device testing and refinement). Phase 8 (final release, signing, publication and installation of the final build) is deliberately out of scope until explicitly authorised. Do not merge this branch into `main` as part of this programme.
+**Scope boundary:** develop and refine the TV launcher through Phase 7. Final release/signing/publication and installation remain separate work requiring explicit authorisation. Do not merge this branch into `main` as part of this programme.
 
 ## Product rules
 
-- Keep the interface clean, legible and content-led. Prefer whitespace, consistent spacing, restrained cyan accents and a small number of clear actions.
-- No permanent blur behind TV wallpapers. Keep artwork sharp; use only subtle gradients where text needs contrast.
-- TV controls must be usable with a D-pad and the Toshiba CT-8555 remote. Phone controls must be touch-first and accessible.
-- Do not make the phone app a scaled-down TV launcher. Share branding and authenticated connection services, not screen layouts.
-- Do not invent data, availability, route geometry or device capabilities. Show source, freshness and uncertainty for live information.
-- Respect Android permissions, scoped storage, DRM, capture consent, background limits and third-party licences.
-- A feature is not complete because a screen exists. It needs a working implementation, error/empty/loading states, persistence where appropriate, automated checks and a documented device test.
-- Preserve Home Deck upstream history and licence notices. Keep Wallhaven credentials out of source, commits, build logs and APK constants.
+- Keep the interface clean, legible and content-led: consistent spacing, clear hierarchy, restrained cyan accents and minimal clutter.
+- No permanent blur behind wallpapers. Keep artwork sharp; use subtle gradients only where text needs contrast.
+- All primary TV flows must work with a D-pad and the Toshiba CT-8555 remote.
+- Preserve Home Deck upstream history and licence notices.
+- Do not put API keys or other secrets in source, commits, logs or APK constants.
+- Do not invent device capabilities, local data, route geometry, departures or incident reports.
+- A screen is not a completed feature: implement behaviour, persistence, error/empty/loading states and automated checks; document physical-device checks separately.
 
-## Phase 1 — TV foundation and stability
+## Phase 1 — Stability and remote controls
 
-**Goal:** make the current launcher dependable before adding more homepage complexity.
+- Verify cold/warm startup, restart recovery and wake-from-standby behaviour.
+- Audit Back, Home, D-pad focus, OK/select, long-press and coloured remote keys.
+- Verify red/green/blue shortcuts and yellow SFW/NSFW wallpaper toggle without stealing unrelated key events.
+- Verify app launch/return for the apps installed by the user.
+- Harden wallpaper cancellation, retries/backoff, cache bounds, stale results and rotation lifecycle.
+- Guard optional native bridge methods and unavailable network/provider states.
+- Add diagnostics without logging API keys or personal data.
 
-Work:
-- Verify cold start, warm start, restart recovery and behaviour after the TV wakes from standby.
-- Audit Back, Home, D-pad focus, OK/select, long-press and coloured remote-button mappings.
-- Confirm the red/green/blue shortcuts and yellow SFW/NSFW toggle do not steal unrelated keys or leave focus lost.
-- Verify app launch and return behaviour for the apps already installed by the user.
-- Audit wallpaper request cancellation, retry/backoff, metadata-cache bounds, stale cache handling and rotation timers.
-- Add defensive handling for missing native bridge methods and unavailable network/API services.
-- Add structured diagnostics that do not log API keys or personal data.
-
-Acceptance:
-- No keyboard trap or invisible focus state in primary flows.
-- A failed wallpaper request leaves the previous wallpaper visible and provides a recoverable state.
-- Launcher remains usable offline and after a failed provider request.
-- No repeated timers/listeners after reopening panels.
-- CI passes; physical remote and TV checks are recorded separately.
+Acceptance: primary flows have visible focus; failed requests preserve the previous wallpaper; offline use remains functional; no duplicated timers/listeners; CI passes. Physical remote/device checks are recorded separately.
 
 ## Phase 2 — App management
 
-**Goal:** make installed apps easy to find and organise without cluttering the home screen.
+Home Deck already supplies a favourites row, pin/unpin, ordering, grouping, rename/reset-name, hide/unhide and app information/uninstall actions. Verify and refine these rather than duplicating them.
 
-Existing foundation: the pinned Home Deck source already provides a seven-slot favourites row, pin/unpin, D-pad reordering within favourites and app groups, package-keyed order persistence, rename/reset-name, hide/unhide, app information and uninstall actions. Phase 2 should verify and refine these inherited controls rather than duplicate them.
+- Verify favourites ordering, app drawer discovery and package-based identity.
+- Ensure hidden apps can always be restored and are never uninstalled by hiding.
+- Verify recent launches reflect actual launch events.
+- Improve empty/unavailable states, missing icons and search/navigation where it materially helps.
+- Provide a safe layout reset and persistent user choices.
 
-Work:
-- Verify the existing compact favourites row with pin/unpin and deterministic ordering.
-- A complete app drawer with predictable grouping and a quick way to find installed apps; add search only if the existing Jump To/app navigation does not already cover it.
-- User-controlled reorder, hide/show and optional small groups/categories.
-- Recently launched apps based on actual launch events, clearly separate from saved media (Home Deck already tracks recent launches; validate this on-device).
-- Preserve app identity by package name rather than display label.
-- Empty, loading, unavailable and uninstall states; hidden apps remain accessible in management.
-- Safe defaults and a reset-layout action.
-
-Acceptance:
-- Changes persist across launcher restart.
-- Hidden apps are not uninstalled and can always be restored.
-- D-pad navigation remains predictable after filtering, reordering and returning from an app.
-- App discovery is resilient to missing icons and renamed labels.
+Acceptance: changes persist; D-pad focus remains predictable after filtering, reordering and returning from an app.
 
 ## Phase 3 — Control Centre
 
-**Goal:** provide a small, reliable entry point to device information and Android settings.
+- Show device model, Android version, display information and network status where public Android APIs permit.
+- Show storage/memory information only where supported and meaningful.
+- Add shortcuts to relevant Android system settings.
+- Provide safe refresh/recovery actions with confirmation for disruptive operations.
+- Clearly label unsupported or permission-denied information; never simulate a setting change.
 
-Work:
-- Device model, Android version, display resolution and current network status where Android exposes them.
-- Storage overview and memory information only where supported by public APIs.
-- Direct shortcuts to relevant Android system settings.
-- Refresh/recovery actions with confirmation for disruptive operations.
-- Clear unavailable/permission-denied states; do not pretend to change settings when Android blocks it.
+Acceptance: displayed values have known sources; settings shortcuts have a safe fallback; no privileged/hidden API dependency.
 
-Acceptance:
-- Every displayed value has a known source and is labelled unavailable if it cannot be read.
-- Settings shortcuts open the intended system page or a safe general settings fallback.
-- No privileged or hidden API dependency.
+## Phase 4 — Homepage personalisation
 
-## Phase 4 — TV homepage personalisation
-
-**Goal:** let users tune the home screen without turning settings into a second launcher.
-
-Work:
 - App-row visibility/order and a small number of layout presets.
-- Clock/date and optional weather visibility.
+- Optional clock/date and weather visibility.
 - Accent palette, focus intensity and reduced-motion preference.
-- Wallpaper interval, content mix, cinematic tag filter, purity mode and cache controls.
-- Restore defaults and persist preferences safely.
+- Wallpaper interval, cinematic tag filter, SFW/NSFW purity mode and cache controls.
+- Restore defaults and persist settings safely.
 
-Acceptance:
-- Preferences survive restart and are applied consistently.
-- Readability and focus contrast remain adequate for a television viewed at distance.
-- No visual setting reduces D-pad clarity or causes artwork blur.
+Acceptance: preferences survive restart; focus and readability remain clear at TV distance; artwork remains sharp.
 
-## Phase 5 — Local Hub and RoadWatch
+## Phase 5 — Local Hub
 
-**Goal:** offer useful local context without dominating the TV homepage.
-
-Work:
-- Scunthorpe and North Lincolnshire weather with attribution and last-updated time.
+- Scunthorpe and North Lincolnshire weather with source and last-updated time.
 - Local headlines from permitted feeds with source, timestamp and duplicate handling.
-- Number 4 bus information and a route map, after validating the actual route and stop sequence from authoritative transport data.
-- RoadWatch route conditions for relevant roadworks and reported incidents only when a permitted, attributable source exists.
-- Clearly distinguish confirmed closures, official notices and unverified public reports.
-- Compact homepage strip; details live in the Local Hub.
+- Number 4 bus information and route map only after validating the route and stops against authoritative transport data.
+- Keep the homepage entry compact; put detail in the Local Hub.
 
-Acceptance:
-- Every live item shows source and freshness.
-- No unsupported claim that all incidents are known or that a report is confirmed.
-- Route geometry and stops are verified before publication.
-- Stale/offline data is labelled; no invented departures or incident reports.
-- No scraping of services that prohibit it.
+Acceptance: every live item shows source and freshness; stale/offline data is labelled; no invented departures or route details.
 
-## Phase 6 — Independent native mobile hub
+## Phase 6 — RoadWatch
 
-**Goal:** turn the current catalogue scaffold into a useful Android app even when the TV is off.
+- Add route-relevant roadworks and reported incidents only where permitted, attributable sources exist.
+- Distinguish official notices, confirmed closures and unverified public reports.
+- Show source, age and verification state.
+- Keep the homepage conditions strip discreet; provide detail in the Local Hub.
+- Do not scrape services that prohibit it or imply all incidents are known.
 
-Delivery order:
-1. Independent dashboard, navigation, settings, offline states and accessibility.
-2. Useful local-first tools: notes, share/text utilities, QR tools, file information and device/network diagnostics.
-3. Effects Studio foundation: image import, non-destructive ordered effect stack, per-effect controls, bypass/reorder/remove, before/after, undo/redo and saved presets.
-4. CRT/VHS/film/glitch/colour effects implemented with original shaders or correctly licensed dependencies. Record source, exact version, licence, attribution and modifications for each imported effect.
-5. Authenticated TV pairing (QR or expiring PIN, explicit confirmation on both devices), encrypted local-network transport, revocation and device identity.
-6. Touch remote and resizable home-screen widget using the same transport.
-7. Secure file transfer with progress, queue, cancel/retry and explicit folder/file selection.
-8. Optional TV screen view only after TV-side capture consent and hardware validation; DRM-protected surfaces must be reported as unsupported.
-9. Media tools and power tools in a prioritised, permission-respecting set: batch rename/copy, archive handling, image resize, PDF merge/split, document scan/OCR, media metadata, subtitle organisation and duplicate review.
+Acceptance: no unsupported claims; every incident is sourced and timestamped; unknown/stale states are explicit.
 
-Acceptance:
-- Phone UI remains independent from TV UI and works with no paired TV.
-- Notes, presets and preferences persist locally.
-- Effect controls modify the preview and export consistently; unsupported operations are not presented as working.
-- Pairing is authenticated, revocable and encrypted; no open unauthenticated LAN server.
-- File operations require user selection and never silently delete or overwrite.
-- TV viewing has an explicit capture permission flow and honest DRM limitations.
-- Imported code/assets have a recorded compatible licence and attribution.
+## Phase 7 — Device testing and refinement
 
-## Phase 7 — Testing, accessibility and refinement
+Test on Toshiba Digihome 50T21UHDA / Android TV 11 with CT-8555 remote.
 
-**Goal:** make both development builds stable on the actual devices and in normal daily use.
-
-Test matrix:
-- Toshiba Digihome 50T21UHDA / Android TV 11 with CT-8555 remote.
-- Android phone, including the user's Galaxy A15 target.
-- Cold install, upgrade over an earlier development build, restart, sleep/wake and low-storage conditions.
-- Offline, intermittent Wi-Fi, DNS failure, provider timeout, API rate limit and expired credentials.
-- D-pad-only TV navigation; touch, back gesture, keyboard and screen-reader basics on mobile.
-- Large text, display scaling, portrait/landscape and reduced-motion settings.
-- Long sessions, repeated panel opening, image cache growth, transfer interruption and app process recreation.
-- Permissions denied/revoked, unavailable TV, revoked pairing and capture cancellation.
+- Cold start, upgrade over development build, restart, sleep/wake and low storage.
+- D-pad-only navigation, app launch/return and all coloured remote buttons.
+- Offline, intermittent Wi-Fi, DNS failure, provider timeout, rate limit and expired credentials.
+- 4K/display scaling, focus contrast, reduced motion and viewing distance.
+- Long sessions, repeated panel opening, wallpaper cache growth, rotation and app switching.
+- Permissions denied/revoked and unavailable native bridge functions.
 
 Quality gates:
-- CI builds both APKs and runs JavaScript/catalogue validation.
-- Add unit tests for parsers, persistence, effect-stack operations, route/data freshness and pairing protocol as those modules arrive.
-- Add UI/instrumentation tests for core navigation and critical error states where practical.
-- No secrets in repository history, logs or generated artifacts.
-- Record device-tested, CI-tested and not-yet-tested status separately.
-- Resolve crashers, focus traps, data loss, insecure transport and misleading status before calling a milestone complete.
+- CI builds the TV APK and validates JavaScript/catalogue.
+- Add tests for wallpaper filtering/cache, persistence, parsing and error states as modules mature.
+- Resolve crashers, focus traps, data loss, insecure behaviour and misleading status.
+- Record CI-tested, device-tested and not-yet-tested status separately.
 
 ## Phase tracking
 
-Keep a concise checklist in project notes and update the README status after each meaningful implementation. Do not mark a phase complete until its acceptance criteria are met. Phase 7 is the endpoint of this authorisation; Phase 8 release work remains separate.
+Update this roadmap and README after meaningful changes. Do not mark phases complete until acceptance criteria are met. Phase 7 is the endpoint of this authorisation; final release work remains separate.
