@@ -117,11 +117,11 @@
         if (secure) return secure;
         // One-time migration for keys saved by older Veylora builds before Android Keystore storage existed.
         const legacy = localStorage.getItem(API_KEY_STORAGE) || '';
-        if (legacy && typeof window.NATIVE.setWallhavenApiKey === 'function' &&
-            window.NATIVE.setWallhavenApiKey(legacy)) {
-          localStorage.removeItem(API_KEY_STORAGE);
-        }
-        return legacy;
+        if (!legacy) return '';
+        if (typeof window.NATIVE.setWallhavenApiKey !== 'function' ||
+            !window.NATIVE.setWallhavenApiKey(legacy)) return '';
+        localStorage.removeItem(API_KEY_STORAGE);
+        return window.NATIVE.wallhavenApiKey() || '';
       }
       return localStorage.getItem(API_KEY_STORAGE) || '';
     } catch (_) { return ''; }
