@@ -9,7 +9,7 @@
   const CACHE_KEY = 'veylora-wallhaven-metadata-v4';
   const API_KEY_STORAGE = 'veylora-wallhaven-api-key';
   const MAX_CACHED_IMAGES = 1800;
-  const MAX_PAGES_PER_TITLE = 100;
+  const MAX_PAGES_PER_TITLE = 2;
   const REQUEST_GAP_MS = 900;
   const RETRY_LIMIT = 3;
 
@@ -31,6 +31,7 @@
   let scanInProgress = false;
   let scanErrors = 0;
   let scanGeneration = 0;
+  let imageRequestGeneration = 0;
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const unique = items => [...new Map(items.map(item => [item.id, item])).values()];
@@ -109,7 +110,14 @@
     throw lastError || new Error('Wallhaven request failed');
   }
 
-  function getApiKey() { try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (_) { return ''; } }
+  function getApiKey() {
+    try {
+      if (window.NATIVE && typeof window.NATIVE.wallhavenApiKey === 'function') {
+        return window.NATIVE.wallhavenApiKey() || '';
+      }
+      return localStorage.getItem(API_KEY_STORAGE) || '';
+    } catch (_) { return ''; }
+  }
 
   function normalise(result, title) {
     if (!result || !result.id || !result.path) return null;
@@ -193,17 +201,21 @@
   }
 
   function showNext() {
+    const requestId = ++imageRequestGeneration;
     const image = pickImage();
     if (!image || !layers.length) return;
     const nextIndex = 1 - activeLayer;
     const layer = layers[nextIndex];
     const preload = new Image();
     preload.onload = () => {
+      if (requestId !== imageRequestGeneration) return;
       layer.style.backgroundImage =
         'linear-gradient(90deg, rgba(5,7,14,.48), rgba(5,7,14,.08)), linear-gradient(0deg, rgba(5,7,14,.36), transparent 62%), url("' +
         image.url.replace(/"/g, '%22') + '")';
       layer.dataset.wallhavenId = image.id;
       layer.dataset.wallhavenTitle = image.title;
+      layer.dataset.wallhavenType = image.type;
+      layer.dataset.wallhavenPurity = image.purity;
       layer.classList.add('is-visible');
       layers[activeLayer].classList.remove('is-visible');
       activeLayer = nextIndex;
@@ -269,11 +281,18 @@
   }
   function setTypeFilter(value) {
     if (!['all', 'film', 'tv'].includes(value)) return;
-    typeFilter = value; saveSettings(); showNext();
+    typeFilter = value;
+    saveSettings();
+    const current = layers[activeLayer];
+    if (current && value !== 'all' && current.dataset.wallhavenType && current.dataset.wallhavenType !== value) {
+      clearDisplayedWallpaper();
+    }
+    showNext();
   }
   function setPurityMode(value) {
     if (!['sfw', 'nsfw'].includes(value)) return;
     if (value === 'nsfw' && !getApiKey()) { return false; }
+    clearDisplayedWallpaper();
     purityMode = value;
     saveSettings();
     clearIndex();
@@ -282,11 +301,18 @@
   function togglePurityMode() { return setPurityMode(purityMode === 'sfw' ? 'nsfw' : 'sfw'); }
   function setApiKey(value) {
     const key = String(value || '').trim();
-    try { if (key) localStorage.setItem(API_KEY_STORAGE, key); else localStorage.removeItem(API_KEY_STORAGE); } catch (_) { return false; }
-    return true;
+    try {
+      if (window.NATIVE && typeof window.NATIVE.setWallhavenApiKey === 'function') {
+        return !!window.NATIVE.setWallhavenApiKey(key);
+      }
+      if (key) localStorage.setItem(API_KEY_STORAGE, key);
+      else localStorage.removeItem(API_KEY_STORAGE);
+      return true;
+    } catch (_) { return false; }
   }
   function setStyleFilter(value) {
     if (!['cinematic', 'all'].includes(value)) return;
+    clearDisplayedWallpaper();
     styleFilter = value;
     saveSettings();
     clearIndex();
@@ -307,6 +333,19 @@
       scanErrors
     };
   }
+  function clearDisplayedWallpaper() {
+    imageRequestGeneration++;
+    for (const layer of layers) {
+      layer.classList.remove('is-visible');
+      layer.style.backgroundImage = 'none';
+      delete layer.dataset.wallhavenId;
+      delete layer.dataset.wallhavenTitle;
+      delete layer.dataset.wallhavenType;
+      delete layer.dataset.wallhavenPurity;
+    }
+    activeLayer = 0;
+  }
+
   function clearIndex() {
     scanGeneration++;
     scanInProgress = false;
