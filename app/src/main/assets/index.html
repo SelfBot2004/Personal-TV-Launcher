@@ -1,82 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Veylora Mobile</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-body { height: 100vh; color: #fff; overflow: hidden; background: #000; }
-.bg-panorama {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: url('https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?q=80&w=2560&auto=format&fit=crop') center/cover no-repeat;
-  z-index: 1; animation: slowPan 60s ease-in-out infinite alternate;
-}
-@keyframes slowPan { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.1) translate(-2%, 1%); } }
-.overlay {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 30%, rgba(0,0,0,0.2) 70%, rgba(0,0,0,0.95) 100%);
-  z-index: 2;
-}
-.top-bar { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; padding: 50px 60px; }
-.time-container { display: flex; align-items: baseline; gap: 20px; }
-.clock { font-size: 72px; font-weight: 700; letter-spacing: -1px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
-.date { font-size: 26px; font-weight: 500; color: #b0b5c0; text-transform: uppercase; letter-spacing: 1px; }
-.dock-container { position: fixed; bottom: 60px; width: 100%; display: flex; justify-content: center; z-index: 4; }
-.dock {
-  display: flex; gap: 16px; padding: 20px 30px;
-  background: rgba(15, 18, 25, 0.85); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
-  border-radius: 40px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-}
-.tile {
-  width: 100px; height: 100px; border-radius: 24px; display: flex; justify-content: center; align-items: center;
-  transition: transform 0.08s ease-out, background 0.08s ease-out, border 0.08s ease-out;
-  padding: 18px; cursor: pointer; border: 3px solid transparent;
-}
-.tile img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
-.tile.focus { transform: scale(1.25) translateY(-15px); background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 0 40px rgba(255, 255, 255, 0.2), 0 20px 40px rgba(0,0,0,0.8); z-index: 10; }
-.tile.wide-logo { padding: 12px 16px; }
+:root{color-scheme:dark;--bg:#080b12;--panel:#111925;--muted:#9aa8b8;--cyan:#5ef6ff}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:#f5f8fc;background:radial-gradient(ellipse at 85% 0%,#17313b 0,transparent 42%),linear-gradient(160deg,#0c1420,#080b12 62%);font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:0 auto;padding:22px 0 34px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.brand{font-size:17px;font-weight:800;letter-spacing:.19em;color:var(--cyan)}
+.edition{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.clock{font-size:clamp(42px,12vw,64px);font-weight:750;letter-spacing:-.055em;line-height:1}
+.date{margin-top:7px;color:var(--muted);font-size:14px}
+.hero{position:relative;overflow:hidden;margin:26px 0 30px;padding:26px 22px;border:1px solid #ffffff18;border-radius:25px;background:linear-gradient(125deg,#1a3c49dd,#111b2bdd 58%,#161a2ddd),radial-gradient(circle at 80% 20%,#5ef6ff44,transparent 42%);box-shadow:0 20px 55px #0007}
+.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #5ef6ff33;border-radius:50%;right:-55px;bottom:-95px;box-shadow:0 0 0 18px #5ef6ff0b,0 0 0 38px #5ef6ff08}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:29px;line-height:1.12;letter-spacing:-.04em;margin:12px 0 8px;max-width:340px}
+.hero p{margin:0;color:#bdcbd5;font-size:14px;line-height:1.5;max-width:310px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 13px}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}
+.section-head span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tile{min-height:90px;display:flex;align-items:center;gap:13px;padding:15px 13px;border-radius:18px;border:1px solid #ffffff12;background:linear-gradient(145deg,#172231,#101722);box-shadow:0 8px 20px #0003}
+.tile:active{transform:scale(.98);background:#1b2c3a}
+.symbol{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:#5ef6ff16;color:var(--cyan);font-size:20px;font-weight:700}
+.tile strong{display:block;font-size:13px}
+.tile small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.note{margin:23px 2px 0;color:#738293;font-size:11px;line-height:1.5}
+@media(min-width:520px){body{padding-left:28px;padding-right:28px}main{padding-top:32px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:34px 30px}}
 </style>
 </head>
 <body>
-<div class="bg-panorama"></div>
-<div class="overlay"></div>
-<div class="top-bar">
-  <div class="time-container">
-    <div class="clock" id="clock">00:00</div>
-    <div class="date" id="date">Loading...</div>
+<main>
+<header><div class="brand">VEYLORA</div><div class="edition">Mobile edition</div></header>
+<section aria-label="Time">
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date">Loading date…</div>
+</section>
+<section class="hero">
+  <div class="eyebrow">Your entertainment space</div>
+  <h1>A little more cinematic.</h1>
+  <p>Veylora brings your entertainment shortcuts and watchlist space together in one place.</p>
+</section>
+<section>
+  <div class="section-head"><h2>Quick access</h2><span>Mobile home</span></div>
+  <div class="grid">
+    <div class="tile"><div class="symbol">▶</div><div><strong>Watchlist</strong><small>Films and series</small></div></div>
+    <div class="tile"><div class="symbol">▣</div><div><strong>Discover</strong><small>Find something to watch</small></div></div>
+    <div class="tile"><div class="symbol">☆</div><div><strong>Favourites</strong><small>Your saved picks</small></div></div>
+    <div class="tile"><div class="symbol">▤</div><div><strong>TV edition</strong><small>Veylora for Android TV</small></div></div>
   </div>
-  <div class="status-icons" style="display:flex; gap:24px;">
-    <img src="https://api.iconify.design/mdi:wifi.svg?color=white" width="32" height="32">
-  </div>
-</div>
-<div class="dock-container">
-  <div class="dock" id="dock">
-    <div class="tile focus"><img src="https://api.iconify.design/mdi:television-classic.svg?color=white" alt="Live TV"></div>
-    <div class="tile wide-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Freeview_Play_logo.svg/512px-Freeview_Play_logo.svg.png" alt="Freeview"></div>
-    <div class="tile wide-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/ITVX_logo.svg/512px-ITVX_logo.svg.png" alt="ITVX"></div>
-    <div class="tile"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Channel_4_logo_%282015%29.svg/512px-Channel_4_logo_%282015%29.svg.png" alt="Channel 4"></div>
-    <div class="tile"><img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix"></div>
-    <div class="tile"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Stremio_Icon.png" alt="Stremio" style="border-radius: 12px;"></div>
-    <div class="tile"><img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Google_Play_Arrow_logo.svg" alt="Play Store"></div>
-    <div class="tile"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Gear_icon.svg/512px-Gear_icon.svg.png" alt="Settings" style="filter: invert(1);"></div>
-  </div>
-</div>
+</section>
+<p class="note">This is the first mobile app foundation. Your phone's normal Home screen remains unchanged. Use Android Back or Home to leave Veylora at any time.</p>
+</main>
 <script>
-  function updateClock() {
-    const now = new Date();
-    document.getElementById('clock').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London' });
-    document.getElementById('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Europe/London' });
-  }
-  setInterval(updateClock, 1000); updateClock();
-
-  const tiles = document.querySelectorAll('.tile');
-  let idx = 0;
-  document.addEventListener('click', (e) => {
-    if(e.target.closest('.tile')) return; 
-    tiles[idx].classList.remove('focus');
-    idx = (idx + 1) % tiles.length;
-    tiles[idx].classList.add('focus');
-  });
+function updateClock(){
+ const now=new Date();
+ document.getElementById('clock').textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+ document.getElementById('date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+}
+updateClock();setInterval(updateClock,30000);
 </script>
 </body>
 </html>
