@@ -75,7 +75,7 @@ private fun VeyloraApp(catalogue: List<MediaTitle>, initialSaved: Set<String>, p
   persist(saved.toSet())
  }
  BackHandler(enabled = tab != MobileTab.Home) { tab = MobileTab.Home }
- Scaffold(containerColor = Night, bottomBar = {
+ Scaffold(containerColor = Night, contentWindowInsets = WindowInsets.systemBars, bottomBar = {
   NavigationBar(containerColor = Color(0xFF0D1420), tonalElevation = 0.dp) {
    MobileTab.entries.forEach { item ->
     NavigationBarItem(selected = tab == item, onClick = { tab = item },
