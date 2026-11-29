@@ -1,34 +1,31 @@
 # Veylora
 
-**A cinematic Android TV launcher and an independent all-in-one Android mobile hub.**
+**A cinematic Android TV launcher.**
 
 Veylora is an artwork-first launcher project for Android TV. It is designed to make the television feel like a personal cinematic space: full-screen, focused artwork; a calm, organised home screen; familiar apps; and navigation that feels natural with a TV remote.
 
 The visual direction takes cues from the clarity and organisation of launchers such as Projectivy, while putting the artwork itself first. Wallpapers stay sharp and prominent, with restrained gradients and a consistent dark-and-cyan interface rather than a permanently blurred backdrop.
 
-Veylora is being developed as two separate Android applications:
-
-- **Veylora TV** — a remote-friendly Android TV launcher, currently based on the open-source [Home Deck](https://github.com/glidiandev/home-deck) project by Glidian.
-- **Veylora Mobile** — a separate native Kotlin and Jetpack Compose all-in-one hub planned to combine TV control and viewing, secure file transfer, a stackable CRT/video-effects studio with per-effect controls and presets, media tools and practical phone utilities.
+Veylora TV is a remote-friendly Android TV launcher, currently based on the open-source [Home Deck](https://github.com/glidiandev/home-deck) project by Glidian. The separate [Veylora Mobile](https://github.com/SelfBot2004/Tv-launcher-app) project has its own repository, Android app, build workflow and roadmap.
 
 Veylora is an independent project and is not an official Home Deck release.
 
 ## What Veylora is aiming to be
 
 - A cinematic, artwork-led TV homepage with clear, readable app rows.
-- A clean and cohesive visual language across the TV and phone editions.
+- A clear, consistent Veylora visual identity.
 - Fast, predictable D-pad navigation and reliable app launching.
 - A curated film and television wallpaper catalogue, with progressive discovery and rotation.
 - A personal saved-media library that stays separate from watch history and streaming services.
 - A discreet Local Hub for Scunthorpe and North Lincolnshire information, including the Number 4 bus and an optional route-conditions view.
-- An independent all-in-one phone hub with TV remote, optional TV viewing, secure file transfer, media tools, CRT/video effects and practical utilities; it does not replace the Android Home screen or take over the Home button.
+
 - A full-screen-sized Android home-screen remote widget, so TV controls are available without opening the companion app.
 
 Veylora is a launcher and media organiser, not a streaming service. It does not provide films or television episodes.
 
 ## Current development status
 
-The project is under active development on the `halation/home-deck-foundation` branch. The original `main` branch is being kept separate.
+The TV launcher is under active development on the `halation/home-deck-foundation` branch. The original `main` branch is being kept separate. Mobile development takes place only in [the separate Veylora Mobile repository](https://github.com/SelfBot2004/Tv-launcher-app).
 
 | Area | Current position |
 |---|---|
@@ -36,10 +33,10 @@ The project is under active development on the `halation/home-deck-foundation` b
 | Homepage design | Artwork-led styling, restrained shading and consistent app-tile treatment are being refined |
 | Apps and navigation | Existing Home Deck app discovery and remote navigation are retained; Veylora-specific styling is being layered on top |
 | Wallpaper engine | Wallhaven search, pagination, metadata caching and rotation code is integrated; live API behaviour and long-running TV performance still need device testing |
-| Media library | TV-side local library controls are present; the phone edition has a native catalogue browser and saved list |
+| Media library | TV-side local library controls are present |
 | Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
-| Mobile | Native Compose dashboard, catalogue, saved list and offline autosaving scratchpad are implemented; the wider independent hub is being built in [docs/MOBILE-HUB-PLAN.md](docs/MOBILE-HUB-PLAN.md) |
-| Phone remote, TV view and file transfer | Planned: authenticated pairing and a shared transport for remote commands, optional TV screen viewing and file transfer. TV receiver and transport are not implemented yet |
+
+| Mobile integration | Maintained separately in [Veylora Mobile](https://github.com/SelfBot2004/Tv-launcher-app); no mobile source or build dependency is included here |
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
 
@@ -54,7 +51,7 @@ Veylora's interface uses a shared visual system across both editions:
 - Motion that supports navigation rather than distracting from the content.
 - Reduced-motion handling where practical.
 
-The TV layout is designed around a 1920 × 1080 logical stage and scales to the display. The phone edition uses native Android Compose components and a touch-first layout.
+The TV layout is designed around a 1920 × 1080 logical stage and scales to the display.
 
 ## Wallpapers
 
@@ -126,25 +123,9 @@ The build script applies Veylora branding and web assets to the pinned Home Deck
 third_party/home-deck/app/build/outputs/apk/debug/
 ```
 
-### Native mobile debug APK
-
-The phone edition is a separate Gradle module:
-
-```bash
-./third_party/home-deck/gradlew --no-daemon -p . :app:assembleDebug
-```
-
-The mobile APK is produced under:
-
-```
-app/build/outputs/apk/debug/
-```
-
-The two editions have separate application IDs and can be installed side by side. The phone app is a normal app, not a Home-screen replacement.
-
 ### Automated builds
 
-[GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) validates the catalogue and JavaScript, builds both Android editions and uploads separate TV and mobile debug APK artifacts. A successful CI build is not a substitute for testing the APKs on the Digihome television and Galaxy A15.
+[GitHub Actions](https://github.com/SelfBot2004/Personal-TV-Launcher/actions) validates the catalogue and JavaScript, builds only the TV launcher and uploads its debug APK. Veylora Mobile has a separate workflow in its own repository. A successful CI build is not a substitute for testing on the Digihome television.
 
 ## Development roadmap
 
@@ -155,7 +136,7 @@ The active delivery programme, work breakdown and acceptance criteria for Phases
 3. **Apps and navigation** — app tiles, favourites, app drawer, organisation and reliable launch behaviour.
 4. **Wallpapers and media library** — API pagination, metadata cache, image loading, rotation, filters and local library refinement.
 5. **Veylora features and Local Hub** — Control Centre, personalisation, homepage layout controls, local bus/news/weather information and optional RoadWatch.
-6. **All-in-one native mobile hub** — independent mobile dashboard, authenticated TV remote and full-size widget, optional TV screen viewing, secure phone↔TV file transfer, media tools, an Effects Studio with clearly labelled CRT/VHS/film/glitch/colour effects, and useful utilities. See [the mobile hub plan](docs/MOBILE-HUB-PLAN.md).
+6. **TV integration and resilience** — reliable offline behaviour, settings fallbacks, error handling, cache recovery, focus restoration and accessible controls.
 7. **Testing and refinement** — target TV, phone, fresh installs, upgrades, offline use, performance and crashes.
 8. **Final release** — branding, licensing, release builds, installation checks and published APKs.
 
