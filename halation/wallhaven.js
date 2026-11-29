@@ -20,6 +20,7 @@
   let scanStarted = false;
   let requestQueue = [];
   let lastRequestAt = 0;
+  let requestGate = Promise.resolve();
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const unique = items => [...new Map(items.map(item => [item.id, item])).values()];
@@ -36,11 +37,13 @@
 
   function saveCache() {
     try {
-      let remaining = MAX_CACHED_IMAGES;
       const data = {};
-      for (const [title, images] of groups) {
+      const entries = [...groups.entries()].filter(([, images]) => images.length);
+      const perTitle = Math.max(1, Math.floor(MAX_CACHED_IMAGES / Math.max(1, entries.length)));
+      let remaining = MAX_CACHED_IMAGES;
+      for (const [title, images] of entries) {
         if (remaining <= 0) break;
-        const keep = images.slice(0, remaining);
+        const keep = images.slice(0, Math.min(perTitle, remaining));
         if (keep.length) data[title] = keep;
         remaining -= keep.length;
       }
@@ -51,9 +54,15 @@
   }
 
   async function requestPage(title, page) {
+    // Serialize request starts across workers so the provider never receives a burst.
+    let release;
+    const previous = requestGate;
+    requestGate = new Promise(resolve => { release = resolve; });
+    await previous;
     const wait = Math.max(0, REQUEST_GAP_MS - (Date.now() - lastRequestAt));
     if (wait) await sleep(wait);
     lastRequestAt = Date.now();
+    release();
 
     const params = new URLSearchParams({
       q: title.query,
