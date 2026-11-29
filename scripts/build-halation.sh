@@ -175,6 +175,11 @@ cat > "$UPSTREAM/app/src/main/assets/www/halation.css" <<'CSS'
 }
 CSS
 
+# Replace legacy inline CSS with the checked-in shared Veylora styles.
+cp "$ROOT/halation/veylora-features.css" "$UPSTREAM/app/src/main/assets/www/veylora-features.css"
+cp "$ROOT/halation/veylora-home.css" "$UPSTREAM/app/src/main/assets/www/halation.css"
+cp "$ROOT/halation/catalog/wallhaven-catalog.json" "$ROOT/app/src/main/assets/wallhaven-catalog.json"
+
 chmod +x "$UPSTREAM/gradlew"
 cd "$UPSTREAM"
 ./gradlew --no-daemon :app:assembleDebug
