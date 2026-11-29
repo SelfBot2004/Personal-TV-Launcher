@@ -5,6 +5,13 @@
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let catalogue=[], active=false, focusIndex=0, tab='library';
+  const HOTKEYS={183:{label:'RED',name:'SmartTube',packageName:'com.teamsmart.videomanager.tv'},184:{label:'GREEN',name:'Live TV',packageName:null},185:{label:'YELLOW',name:'Media Centre',tab:'media'},186:{label:'BLUE',name:'Stremio',packageName:'com.stremio.one'}};
+  let toastTimer=null;
+  function notify(message){let n=$('veyloraHotkeyToast');if(!n){n=document.createElement('div');n.id='veyloraHotkeyToast';n.className='veylora-hotkey-toast';document.body.appendChild(n)}n.textContent=message;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2200)}
+  function launchHotkey(code){const item=HOTKEYS[code];if(!item)return false;if(item.tab){open(item.tab);return true}const bridge=window.NATIVE;if(typeof bridge?.launchApp==='function'){try{bridge.launchApp(item.packageName||'com.google.android.tvlauncher');return true}catch(_){}}
+    if(item.packageName){const url='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LEANBACK_LAUNCHER;package='+item.packageName+';end';try{location.href=url;return true}catch(_){}}
+    notify(item.name+' shortcut needs the TV app package to be configured');return true;
+  }
   const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(_){return[]}};
   const write=x=>{try{localStorage.setItem(STORE,JSON.stringify(x))}catch(_){}};
   const root=document.createElement('section');
@@ -12,7 +19,7 @@
   root.innerHTML=`
     <div class="vpanel__shade"></div><div class="vpanel__box" role="dialog" aria-modal="true" aria-label="Veylora">
       <header class="vpanel__head"><div><span class="vpanel__eyebrow">VEYLORA // PERSONAL MEDIA</span><h2 id="vpTitle">Your library</h2></div><button class="vp-close" data-vp="close">CLOSE</button></header>
-      <nav class="vp-tabs"><button data-vp="library" class="on">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button><button data-vp="local">LOCAL HUB</button><button data-vp="appearance">APPEARANCE</button></nav>
+      <nav class="vp-tabs"><button data-vp="media" class="on">MEDIA CENTRE</button><button data-vp="library">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button><button data-vp="local">LOCAL HUB</button><button data-vp="appearance">APPEARANCE</button></nav>
       <div class="vp-search"><input id="vpSearch" type="search" placeholder="Search your films and TV catalogue…" autocomplete="off"><div class="vp-filter"><button data-filter="all" class="on">ALL</button><button data-filter="film">FILMS</button><button data-filter="tv">TV</button></div></div>
       <div id="vpContent" class="vp-content"></div>
       <footer><span>ARROWS TO NAVIGATE</span><span>OK TO SELECT</span><span>BACK TO CLOSE</span></footer>
@@ -94,12 +101,23 @@
     root.querySelectorAll('.vp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.vp===tab));
     root.querySelector('.vp-search').hidden=tab!=='library';
     root.querySelector('.vp-filter').hidden=tab!=='library';
-    if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else if(tab==='local')renderLocal();else if(tab==='appearance')renderAppearance();else renderSystem();
+    if(tab==='media')renderMediaCentre();else if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else if(tab==='local')renderLocal();else if(tab==='appearance')renderAppearance();else renderSystem();
     focusIndex=0;focusCurrent();
   }
   function focusables(){return [...root.querySelectorAll('button:not([disabled]),input')].filter(x=>!x.closest('[hidden]'))}
   function focusCurrent(){const a=focusables();if(!a.length)return;focusIndex=Math.max(0,Math.min(focusIndex,a.length-1));a.forEach(x=>x.classList.remove('vp-focus'));a[focusIndex].classList.add('vp-focus');if(a[focusIndex]===search)search.focus();if(a[focusIndex]!==search)a[focusIndex].scrollIntoView({block:'nearest',inline:'nearest'});}
-  function open(){active=true;root.hidden=false;tab='library';filter='all';search.value='';render();focusIndex=1;focusCurrent();}
+  function open(nextTab='library'){active=true;root.hidden=false;tab=nextTab;filter='all';search.value='';render();focusIndex=1;focusCurrent();}
+  function renderMediaCentre(){
+    $('vpTitle').textContent='Media centre';
+    const count=saved().length;
+    content.innerHTML=`<div class="vp-grid vp-controls">
+      <article class="vp-item"><div class="vp-kind">PERSONAL LIBRARY</div><strong>${count} saved titles</strong><button data-goto="library">OPEN LIBRARY</button></article>
+      <article class="vp-item"><div class="vp-kind">WALLPAPER GALLERY</div><strong>Cinematic artwork</strong><button data-goto="wallpaper">BROWSE WALLPAPERS</button></article>
+      <article class="vp-item"><div class="vp-kind">DISCOVER</div><strong>Films and television</strong><button data-goto="library">BROWSE CATALOGUE</button></article>
+      <article class="vp-item"><div class="vp-kind">LOCAL HUB</div><strong>Scunthorpe and surroundings</strong><button data-goto="local">OPEN LOCAL HUB</button></article>
+      <article class="vp-item"><div class="vp-kind">VISUAL STYLE</div><strong>Appearance and effects</strong><button data-goto="appearance">OPEN APPEARANCE</button></article>
+    </div><p class="vp-note">Your Veylora starting point for saved media, discovery, artwork and local information.</p>`;
+  }
   function close(){active=false;root.hidden=true;const b=document.querySelector('#veyloraBtn');if(b)window.TV?.focus(b);}
   function action(name){
     const w=window.WallhavenBackground;
@@ -116,7 +134,8 @@
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.vp==='close'){close();return}
-    if(['library','recent','wallpaper','system','local','appearance'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
+    if(b.dataset.goto){tab=b.dataset.goto;render();return}
+    if(['media','library','recent','wallpaper','system','local','appearance'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
     if(b.dataset.filter){filter=b.dataset.filter;root.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));renderLibrary();return}
     if(b.dataset.save!==undefined){const t=catalogue[Number(b.dataset.save)];if(t&&!saved().some(x=>x.title===t.title)){write([...saved(),{...t,addedAt:Date.now()}]);renderLibrary()}return}
     if(b.dataset.remove!==undefined){const items=saved();items.splice(Number(b.dataset.remove),1);write(items);renderRecent();return}
@@ -127,6 +146,8 @@
   root.querySelector('.vpanel__shade').addEventListener('click',close);
   document.querySelector('.stage')?.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open();if(e.detail?.id==='veyloraLocalBtn'){open();tab='local';render()}});
   document.addEventListener('keydown',e=>{
+    const code=e.keyCode||e.which;
+    if(!active&&HOTKEYS[code]){e.preventDefault();e.stopImmediatePropagation();launchHotkey(code);return}
     if(!active)return;
     const k=e.key;
     if(k==='Escape'||k==='Backspace'){e.preventDefault();e.stopImmediatePropagation();close();return}
