@@ -1,0 +1,110 @@
+/* Veylora library and controls layer. Built around the existing Home Deck remote model. */
+(() => {
+  'use strict';
+  const STORE='veylora-library-v1';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let catalogue=[], active=false, focusIndex=0, tab='library';
+  const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(_){return[]}};
+  const write=x=>{try{localStorage.setItem(STORE,JSON.stringify(x))}catch(_){}};
+  const root=document.createElement('section');
+  root.id='veyloraPanel';root.className='vpanel';root.hidden=true;
+  root.innerHTML=`
+    <div class="vpanel__shade"></div><div class="vpanel__box" role="dialog" aria-modal="true" aria-label="Veylora">
+      <header class="vpanel__head"><div><span class="vpanel__eyebrow">VEYLORA // PERSONAL MEDIA</span><h2 id="vpTitle">Your library</h2></div><button class="vp-close" data-vp="close">CLOSE</button></header>
+      <nav class="vp-tabs"><button data-vp="library" class="on">LIBRARY</button><button data-vp="recent">RECENTLY ADDED</button><button data-vp="wallpaper">WALLPAPERS</button><button data-vp="system">QUICK SETTINGS</button></nav>
+      <div class="vp-search"><input id="vpSearch" type="search" placeholder="Search your films and TV catalogue…" autocomplete="off"><div class="vp-filter"><button data-filter="all" class="on">ALL</button><button data-filter="film">FILMS</button><button data-filter="tv">TV</button></div></div>
+      <div id="vpContent" class="vp-content"></div>
+      <footer><span>ARROWS TO NAVIGATE</span><span>OK TO SELECT</span><span>BACK TO CLOSE</span></footer>
+    </div>`;
+  document.body.appendChild(root);
+  const content=$('vpContent'), search=$('vpSearch');
+  function saved(){return read().sort((a,b)=>(b.addedAt||0)-(a.addedAt||0))}
+  function tile(t,idx){return `<article class="vp-item"><div class="vp-kind">${t.type==='tv'?'TELEVISION':'FEATURE FILM'}</div><strong>${esc(t.title)}</strong><button data-save="${idx}">${saved().some(x=>x.title===t.title)?'SAVED':'＋ ADD TO LIBRARY'}</button></article>`}
+  let filter='all';
+  function renderLibrary(){
+    const q=search.value.trim().toLowerCase();
+    const items=catalogue.filter(t=>(filter==='all'||t.type===filter)&&(!q||t.title.toLowerCase().includes(q)));
+    $('vpTitle').textContent='Your library';
+    content.innerHTML=items.length?'<div class="vp-grid">'+items.map(t=>tile(t,catalogue.indexOf(t))).join('')+'</div>':'<p class="vp-empty">No matching titles in the catalogue.</p>';
+  }
+  function renderRecent(){
+    $('vpTitle').textContent='Recently added';
+    const items=saved();
+    content.innerHTML=items.length?'<div class="vp-grid">'+items.map((t,i)=>`<article class="vp-item"><div class="vp-kind">ADDED TO YOUR LIBRARY</div><strong>${esc(t.title)}</strong><button data-remove="${i}">REMOVE</button></article>`).join('')+'</div>':'<p class="vp-empty">Your library is empty. Search the catalogue and add films or series to build it.</p>';
+  }
+  function renderWallpaper(){
+    $('vpTitle').textContent='Wallpaper controls';
+    const state=window.WallhavenBackground?.getState?.()||{};
+    content.innerHTML=`<div class="vp-grid vp-controls">
+      <article class="vp-item"><div class="vp-kind">BACKGROUND</div><strong>Change wallpaper now</strong><button data-action="rotate">ROTATE NOW</button></article>
+      <article class="vp-item"><div class="vp-kind">AUTOMATIC ROTATION</div><strong>${state.paused?'Paused':'Running'}</strong><button data-action="pause">${state.paused?'RESUME':'PAUSE'} ROTATION</button></article>
+      <article class="vp-item"><div class="vp-kind">ROTATION INTERVAL</div><strong>${state.interval||15} minutes</strong><button data-action="interval">CHANGE INTERVAL</button></article>
+      <article class="vp-item"><div class="vp-kind">ARTWORK MIX</div><strong>${state.filter==='film'?'Films only':state.filter==='tv'?'TV only':'Films and TV'}</strong><button data-action="filter">CHANGE MIX</button></article>
+    </div><p class="vp-note">Wallpapers are selected from your Veylora film and TV catalogue. Images load as needed rather than downloading the entire collection.</p>`;
+  }
+  function renderSystem(){
+    $('vpTitle').textContent='Quick settings';
+    const net=window.NATIVE?.network?.()||{};
+    content.innerHTML=`<div class="vp-grid vp-controls">
+      <article class="vp-item"><div class="vp-kind">NETWORK</div><strong>${esc(net.type||'Status unavailable')}</strong><span class="vp-note">Connection reported by Android TV</span></article>
+      <article class="vp-item"><div class="vp-kind">DEVICE</div><strong>${esc((window.NATIVE?.device?.()||{}).name||'Android TV')}</strong><span class="vp-note">Veylora launcher device</span></article>
+      <article class="vp-item"><div class="vp-kind">ANDROID SETTINGS</div><strong>System settings</strong><button data-action="settings">OPEN SETTINGS</button></article>
+      <article class="vp-item"><div class="vp-kind">LAUNCHER</div><strong>Refresh Veylora</strong><button data-action="refresh">REFRESH VIEW</button></article>
+    </div><p class="vp-note">Wi-Fi, display and sound controls remain in Android's own settings, so Veylora does not replace or interfere with system controls.</p>`;
+  }
+  function render(){
+    root.querySelectorAll('.vp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.vp===tab));
+    root.querySelector('.vp-search').hidden=tab!=='library';
+    root.querySelector('.vp-filter').hidden=tab!=='library';
+    if(tab==='library')renderLibrary();else if(tab==='recent')renderRecent();else if(tab==='wallpaper')renderWallpaper();else renderSystem();
+    focusIndex=0;focusCurrent();
+  }
+  function focusables(){return [...root.querySelectorAll('button:not([disabled]),input')].filter(x=>!x.closest('[hidden]'))}
+  function focusCurrent(){const a=focusables();if(!a.length)return;focusIndex=Math.max(0,Math.min(focusIndex,a.length-1));a.forEach(x=>x.classList.remove('vp-focus'));a[focusIndex].classList.add('vp-focus');if(a[focusIndex]!==search)a[focusIndex].scrollIntoView({block:'nearest',inline:'nearest'});}
+  function open(){active=true;root.hidden=false;tab='library';filter='all';search.value='';render();focusIndex=1;focusCurrent();}
+  function close(){active=false;root.hidden=true;const b=document.querySelector('#veyloraBtn');if(b)window.TV?.focus(b);}
+  function action(name){
+    const w=window.WallhavenBackground;
+    if(name==='rotate')w?.rotateNow?.();
+    if(name==='pause')w?.setPaused?.(!(w.getState?.().paused));
+    if(name==='interval')w?.setIntervalMinutes?.(({5:15,15:30,30:60,60:5})[w.getState?.().interval||15]);
+    if(name==='filter')w?.setTypeFilter?.(({all:'film',film:'tv',tv:'all'})[w.getState?.().filter||'all']);
+    if(name==='settings')window.NATIVE?.openSettings?.();
+    if(name==='refresh')location.reload();
+    render();
+  }
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.vp==='close'){close();return}
+    if(['library','recent','wallpaper','system'].includes(b.dataset.vp)){tab=b.dataset.vp;render();return}
+    if(b.dataset.filter){filter=b.dataset.filter;root.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));renderLibrary();return}
+    if(b.dataset.save!==undefined){const t=catalogue[Number(b.dataset.save)];if(t&&!saved().some(x=>x.title===t.title)){write([...saved(),{...t,addedAt:Date.now()}]);renderLibrary()}return}
+    if(b.dataset.remove!==undefined){const items=saved();items.splice(Number(b.dataset.remove),1);write(items);renderRecent();return}
+    if(b.dataset.action){action(b.dataset.action);return}
+  });
+  search.addEventListener('input',()=>{if(tab==='library')renderLibrary()});
+  root.querySelector('.vpanel__shade').addEventListener('click',close);
+  document.addEventListener('tv:select',e=>{if(e.detail?.id==='veyloraBtn')open()});
+  document.addEventListener('keydown',e=>{
+    if(!active)return;
+    const k=e.key;
+    if(k==='Escape'||k==='Backspace'){e.preventDefault();e.stopImmediatePropagation();close();return}
+    if(k==='ArrowDown'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowLeft'){
+      e.preventDefault();e.stopImmediatePropagation();
+      const a=focusables();if(!a.length)return;
+      if(document.activeElement===search&&k==='ArrowLeft'&&search.selectionStart>0)return;
+      if(k==='ArrowDown'||k==='ArrowRight')focusIndex=(focusIndex+1)%a.length;else focusIndex=(focusIndex-1+a.length)%a.length;
+      focusCurrent();return;
+    }
+    if(k==='Enter'&&document.activeElement!==search){e.preventDefault();e.stopImmediatePropagation();focusables()[focusIndex]?.click()}
+    else if(k==='Enter'&&document.activeElement===search){e.stopImmediatePropagation()}
+    else e.stopImmediatePropagation();
+  },true);
+  async function start(){
+    try{const r=await fetch('halation/wallhaven-catalog.json');if(r.ok){const c=await r.json();catalogue=Array.isArray(c.titles)?c.titles:[]}}catch(_){}
+    const nav=document.querySelector('.bar .hd-tabs');
+    if(nav&&!$('veyloraBtn')){const b=document.createElement('button');b.type='button';b.id='veyloraBtn';b.className='hd-tab';b.dataset.f='';b.textContent='Veylora';b.style.cssText='background:none;border:0;color:inherit;font:inherit;cursor:pointer';nav.appendChild(b);b.addEventListener('click',open)}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
