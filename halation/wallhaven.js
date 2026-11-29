@@ -176,7 +176,7 @@
     const preload = new Image();
     preload.onload = () => {
       layer.style.backgroundImage =
-        'linear-gradient(90deg, rgba(5,7,14,.82), rgba(5,7,14,.28)), linear-gradient(0deg, rgba(5,7,14,.62), transparent 62%), url("' +
+        'linear-gradient(90deg, rgba(5,7,14,.48), rgba(5,7,14,.08)), linear-gradient(0deg, rgba(5,7,14,.36), transparent 62%), url("' +
         image.url.replace(/"/g, '%22') + '")';
       layer.dataset.wallhavenId = image.id;
       layer.dataset.wallhavenTitle = image.title;
