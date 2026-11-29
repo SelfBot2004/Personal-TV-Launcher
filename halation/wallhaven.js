@@ -113,7 +113,15 @@
   function getApiKey() {
     try {
       if (window.NATIVE && typeof window.NATIVE.wallhavenApiKey === 'function') {
-        return window.NATIVE.wallhavenApiKey() || '';
+        const secure = window.NATIVE.wallhavenApiKey() || '';
+        if (secure) return secure;
+        // One-time migration for keys saved by older Veylora builds before Android Keystore storage existed.
+        const legacy = localStorage.getItem(API_KEY_STORAGE) || '';
+        if (legacy && typeof window.NATIVE.setWallhavenApiKey === 'function' &&
+            window.NATIVE.setWallhavenApiKey(legacy)) {
+          localStorage.removeItem(API_KEY_STORAGE);
+        }
+        return legacy;
       }
       return localStorage.getItem(API_KEY_STORAGE) || '';
     } catch (_) { return ''; }
@@ -303,7 +311,9 @@
     const key = String(value || '').trim();
     try {
       if (window.NATIVE && typeof window.NATIVE.setWallhavenApiKey === 'function') {
-        return !!window.NATIVE.setWallhavenApiKey(key);
+        const saved = !!window.NATIVE.setWallhavenApiKey(key);
+        if (saved) localStorage.removeItem(API_KEY_STORAGE);
+        return saved;
       }
       if (key) localStorage.setItem(API_KEY_STORAGE, key);
       else localStorage.removeItem(API_KEY_STORAGE);
