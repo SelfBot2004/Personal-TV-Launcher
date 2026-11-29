@@ -182,6 +182,16 @@
       "type": "tv",
       "title": "The Orville",
       "query": "The Orville"
+    },
+    {
+      "type": "tv",
+      "title": "Mr. Robot",
+      "query": "Mr. Robot"
+    },
+    {
+      "type": "film",
+      "title": "Interstellar",
+      "query": "Interstellar"
     }
   ]
 }
