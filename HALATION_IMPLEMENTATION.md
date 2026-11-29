@@ -2,28 +2,37 @@
 
 ## Product identity
 
-Veylora is an artwork-first Android TV launcher with a separate native Android companion app.
+Veylora is a family of related products: an artwork-first Android TV launcher and an independently designed Android phone app.
 
-- Product: Veylora Launcher
-- Tagline: A cinematic home screen for Android TV.
+- TV product: Veylora Launcher.
+- TV tagline: A cinematic home screen for Android TV.
 - TV target: Digihome 50T21UHDA, Android TV 11.
 - Phone test target: Samsung Galaxy A15.
 - Development branch: `halation/home-deck-foundation`.
 - Keep `main` untouched.
 
-## Cohesive visual system
+The phone app is not a phone-sized version, visual mock-up or navigation mirror of the TV launcher. It is its own product, with a mobile-first information architecture, screen structure, interaction model and feature priorities. It may share Veylora branding and selected underlying data or services, but it must not inherit TV layouts, TV tabs or D-pad-first assumptions merely for visual consistency. Design each phone feature around a real phone use case.
 
-Both editions use the same design language:
+The TV launcher remains focused on the big-screen home experience and remote navigation. The phone app should stand on its own; TV pairing and remote control are useful capabilities, not the app's entire identity or a requirement to make every screen revolve around the television. Keep the two APKs independently usable and independently testable.
 
-- Deep charcoal / blue-black surfaces.
-- Cyan as the single active/focus accent.
+## Product-specific design
+
+### TV edition
+- Cinematic, artwork-led home screen for a television viewed at distance.
+- D-pad focus, remote shortcuts and large readable content.
 - Sharp cinematic artwork; no whole-screen blur.
 - Restrained gradients only where text needs contrast.
-- Rounded cards and app artwork with consistent spacing.
-- Clear typography and quiet secondary labels.
-- D-pad focus on TV and native touch controls on phone.
+- Preserve Home Deck's working layout and navigation wherever possible.
 
-The TV edition preserves Home Deck's working layout and navigation rather than replacing the launcher wholesale. The phone edition is a separate Kotlin / Jetpack Compose application, not a WebView.
+### Phone edition
+- Native Kotlin / Jetpack Compose application.
+- Mobile-first layouts, touch gestures, compact information hierarchy and standard Android navigation.
+- Its own home screen, navigation model, visual composition and feature roadmap.
+- Use phone-native patterns where appropriate, rather than copying TV cards, rows or panels.
+- Share only deliberate brand elements and reusable data/services; adapt these to mobile instead of reproducing TV screens.
+- The phone app must remain useful when the TV is switched off, unavailable or never paired.
+
+A shared Veylora identity does not require identical interfaces. Cyan, dark surfaces or artwork may be reused selectively, but the phone product is free to develop a distinct visual expression where that improves usability.
 
 ## Upstream foundation and licence
 
@@ -47,7 +56,7 @@ The shared machine-readable title list and search policy are in `halation/catalo
 
 Policy:
 - Wallhaven search endpoint.
-- General category, SFW, exact 3840×2160 and 16:9.
+- General category, purity controlled by the user's SFW / NSFW-only setting, exact 3840×2160 and 16:9.
 - Paginate results and deduplicate by Wallhaven ID.
 - Progressive metadata discovery; do not bulk-download every image on first launch.
 - Load full-resolution images only when selected.
@@ -70,25 +79,24 @@ Planned content:
 
 No train information is planned. The current TV panel is only a layout preview: live bus, news and incident feeds are not connected. Do not invent stops, live departures, crash reports or route geometry. Distinguish reported incidents from confirmed accidents. Waze partner data requires approved access; do not scrape Waze or reuse restricted feeds.
 
-## Mobile companion
+## Mobile app
 
-The mobile module uses Kotlin and Jetpack Compose. Its current foundation includes:
-- Native bottom navigation: Home, Browse, Library and Settings.
-- Shared 148-title film / TV starter catalogue.
-- Search and type filters.
+The mobile app is an independent Veylora product, not a companion-shaped replica of the TV launcher. Its product direction and navigation should be decided from mobile use cases first. Do not treat the current Home / Browse / Library / Settings bottom navigation as fixed simply because it exists; it is an initial scaffold that can be redesigned or replaced.
+
+Current implementation foundation:
+- Native Kotlin / Jetpack Compose.
+- Starter film / TV catalogue, search and type filters.
 - Local saved library using app-private preferences.
 - Normal Android Back behaviour.
 - No Home-screen intent filter and no attempt to take over the phone's Home button.
 
-The mobile app does not stream media or sync watch progress. Build and test on the Galaxy A15 before calling the mobile edition complete.
+The catalogue and selected services may be shared with the TV edition, but the phone app should present them in a way that makes sense on a handset. The app must have standalone value without a TV connection. It does not currently stream media or sync watch progress. Build and test on the Galaxy A15 before calling the mobile edition complete.
 
-## CT-8555 remote shortcuts and Media Centre
+## Phone-to-TV remote and widget
 
-The Veylora TV feature layer recognises Android TV coloured programme key codes (PROG_RED 183, PROG_GREEN 184, PROG_YELLOW 185, PROG_BLUE 186): red is assigned to SmartTube, blue to Stremio, green to Live TV, and yellow opens the Veylora Media Centre tab. The Media Centre tab links to the saved library, catalogue, wallpapers, Local Hub and appearance controls. App launch uses the optional native `NATIVE.launchApp` bridge when present and a package-targeted Android intent fallback for apps with known package IDs. Live TV package identification and actual CT-8555 key delivery still need confirmation on the target television; do not mark the shortcuts device-verified until tested. The phone remote / Wi-Fi pairing remains a follow-on feature, with authenticated local-network pairing required.
+Remote control is one feature within the independent phone app, not the app's defining shell. It should be easy to reach without forcing the rest of the mobile experience to imitate the TV launcher.
 
-## Android home-screen remote widget
-
-The mobile companion should provide a resizable, full-screen-sized Android home-screen widget (targeting approximately a 4 × 5 launcher footprint, while allowing launcher resizing), visually modelled on the Google TV app remote. It should be a dedicated remote surface rather than a decorative app shortcut. Planned controls: clear D-pad with central OK, Back, Home, volume up/down/mute, playback controls and a visible connection state. Keep the primary controls large and thumb-friendly; a swipe/touchpad mode can be considered for the in-app remote, while the widget prioritises immediately tappable controls. Show a persistent, honest connection state (paired / connecting / offline); do not make controls appear operational before a TV connection exists.
+The mobile app should provide a resizable, full-screen-sized Android home-screen widget (targeting approximately a 4 × 5 launcher footprint, while allowing launcher resizing), visually modelled on the Google TV app remote. It should be a dedicated remote surface rather than a decorative app shortcut. Planned controls: clear D-pad with central OK, Back, Home, volume up/down/mute, playback controls and a visible connection state. Keep the primary controls large and thumb-friendly; a swipe/touchpad mode can be considered for the in-app remote, while the widget prioritises immediately tappable controls. Show a persistent, honest connection state (paired / connecting / offline); do not make controls appear operational before a TV connection exists.
 
 The widget and in-app remote must share one authenticated local-network pairing and command transport. Pairing should be initiated in the phone app (QR code or short PIN), use a per-device secret, and avoid an unauthenticated open control port. The widget should reconnect gracefully, provide clear feedback when the TV is unreachable, and avoid requiring the companion app to remain visibly open. Investigate Android AppWidget / Jetpack Glance support and background-execution limits before choosing the final implementation. The TV-side receiver/transport must be identified and validated for the Digihome Android TV 11 device; do not assume generic Android TV remote protocols are available.
 
@@ -113,7 +121,7 @@ CI success is necessary but not sufficient: test remote focus, app launching, Ba
 3. App tiles, favourites and navigation.
 4. Wallpaper search, cache, rotation and personal media library.
 5. Control Centre, personalisation and discreet Local Hub.
-6. Native mobile companion app.
+6. Independent mobile app product design and implementation, including optional TV remote / widget.
 7. Device testing and refinement.
 8. Final release and APK publication.
 
