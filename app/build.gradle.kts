@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ollysharp.tvlauncher"
+    namespace = "com.ollysharp.veylora.mobile"
     compileSdk = 35
 
     compileOptions {
@@ -16,9 +16,9 @@ android {
         jvmTarget = "17"
     }
 
-
     defaultConfig {
-        applicationId = "com.ollysharp.tvlauncher"
+        // Intentionally distinct from the Home Deck-based Android TV package.
+        applicationId = "com.ollysharp.veylora.mobile"
         minSdk = 23
         targetSdk = 28
         versionCode = 1
