@@ -1,4 +1,4 @@
-package com.digihome.launcher
+package com.ollysharp.tvlauncher
 import android.app.Activity
 import android.os.Bundle
 import android.webkit.WebView
