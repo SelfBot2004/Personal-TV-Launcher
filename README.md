@@ -28,12 +28,12 @@ The TV launcher is under active development on the `halation/home-deck-foundatio
 
 | Area | Current position |
 |---|---|
-| TV foundation | Home Deck integration and automated TV build are in place; physical-device checks remain ongoing |
+| TV foundation | Home Deck integration, independent Veylora application ID and automated TV build are in place; physical-device checks remain ongoing |
 | Homepage design | Artwork-led styling, restrained shading and consistent app-tile treatment are being refined |
 | Apps and navigation | Existing Home Deck app discovery and remote navigation are retained; Veylora-specific styling is being layered on top |
-| Wallpaper engine | Wallhaven search, pagination, metadata caching and rotation code is integrated; live API behaviour and long-running TV performance still need device testing |
+| Wallpaper engine | Wallhaven search, bounded pagination, metadata caching, 4K filtering, rotation and Android Keystore-backed API-key storage are integrated; live API behaviour and long-running TV performance still need device testing |
 | Media library | TV-side local library controls are present |
-| Local Hub | A discreet homepage entry and an initial panel layout are present; live bus, news and incident feeds are not connected yet |
+| Local Hub | Current Scunthorpe weather is fetched from Open-Meteo; Service 4 route details are based on North Lincolnshire Council information, with official live-bus and route-map links. Council news and highways updates open at their official sources; no unsupported live incident feed is claimed |
 
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
@@ -70,7 +70,7 @@ The current intended policy is:
 | Discovery | Progressive metadata search |
 | Image downloads | Load only when an image is selected |
 
-The engine uses paginated API searches, retries transient failures, deduplicates by Wallhaven image ID and caps its local metadata index. The default cinematic-only mode adds Wallhaven's `cinematic` tag as a required search tag, while an optional all-styles mode restores broader results. This is a metadata/tag filter, not an AI visual classifier, so coverage depends on how uploaders tag their images. It does not intentionally download every full-resolution image on first launch.
+The engine uses paginated API searches, retries transient failures, deduplicates by Wallhaven image ID and caps its local metadata index. The default cinematic-only mode adds Wallhaven's `cinematic` tag as a required search tag, while an optional all-styles mode restores broader results. The Wallhaven API key is encrypted at rest using an Android Keystore AES-GCM key and is never embedded in source or the APK. This is a metadata/tag filter, not an AI visual classifier, so coverage depends on how uploaders tag their images. It does not intentionally download every full-resolution image on first launch.
 
 Wallhaven API availability, browser access, provider limits, image caching and long-running rotation still need to be verified on the target television. Wallhaven is a discovery source; individual wallpapers remain the property of their creators and are subject to their own licences and terms.
 
@@ -83,7 +83,7 @@ The Local Hub is intended to sit quietly on the TV homepage rather than becoming
 - A simple map of the route.
 - Recent reported accidents, roadworks and other relevant road incidents.
 
-The current Local Hub is an interface preview only. Live bus departures, verified route geometry, local news feeds and road-incident data have not been connected. No train information is planned. Incident reports will need a permitted, attributable data source; they must not be presented as confirmed crashes when they are unverified reports.
+The Local Hub now displays current weather for Scunthorpe and the verified Service 4 route summary, and provides links to North Lincolnshire Council's official live bus portal, route maps, local news and highways updates. Live departures and route geometry are supplied by the council's external transport service rather than copied into Veylora. News and highways pages open at their source; Veylora does not claim to have a live incident feed. No train information is planned. Incident reports will need a permitted, attributable data source; they must not be presented as confirmed crashes when they are unverified reports.
 
 ## Build
 
@@ -138,7 +138,7 @@ The active delivery programme, work breakdown and acceptance criteria for Phases
 7. **Testing and refinement** — target TV, fresh installs, upgrades, offline use, performance and crashes.
 8. **Final release** — branding, licensing, release builds, installation checks and published APKs.
 
-Features are marked complete only when implemented and tested. The current development builds are not final releases.
+Features are marked complete only when implemented and tested. The current development builds are not final releases. The TV package ID is `com.ollysharp.veylora.tv` and its development version starts at `0.1.0`.
 
 ## Upstream project and acknowledgements
 
