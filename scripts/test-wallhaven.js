@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const pendingImages = [];
 const layers = [];
 const storage = new Map();
-const secure = { value: 'test-wallhaven-key' };
+const secure = { value: '' };
 const nativeCalls = [];
 const stage = {
   querySelector(selector) {
@@ -67,7 +67,11 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
 }));
 
 (async () => {
+  storage.set('veylora-wallhaven-api-key', 'legacy-key');
   await context.window.WallhavenBackground.start();
+  assert.equal(context.window.WallhavenBackground.getState().apiKeyConfigured, true);
+  assert.equal(secure.value, 'legacy-key', 'legacy key should migrate into Android Keystore');
+  assert.equal(storage.has('veylora-wallhaven-api-key'), false, 'legacy plaintext key should be removed');
   assert.equal(pendingImages.length, 1, 'cached SFW artwork should be preloaded');
   const pending = pendingImages[0];
 
