@@ -77,6 +77,7 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
 (async () => {
   storage.set('veylora-wallhaven-api-key', 'legacy-key');
   await context.window.WallhavenBackground.start();
+  console.log('Wallhaven test state:', context.window.WallhavenBackground.getState(), 'cache:', storage.get('veylora-wallhaven-metadata-v4-sfw-cinematic'));
   assert.equal(context.window.WallhavenBackground.getState().apiKeyConfigured, true);
   assert.equal(secure.value, 'legacy-key', 'legacy key should migrate into Android Keystore');
   assert.equal(storage.has('veylora-wallhaven-api-key'), false, 'legacy plaintext key should be removed');
