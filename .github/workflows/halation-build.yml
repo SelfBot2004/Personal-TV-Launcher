@@ -46,6 +46,7 @@ jobs:
           node --check halation/native.js
           node scripts/test-wallhaven.js
           python3 scripts/validate-catalog.py
+          python3 scripts/test-security.py
 
       - name: Build Veylora TV APK
         run: bash ./scripts/build-halation.sh
