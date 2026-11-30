@@ -392,7 +392,7 @@ text = page.read_text(encoding="utf-8")
 
 csp = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://wallhaven.cc https://w.wallhaven.cc data: blob:; connect-src 'self' https://wallhaven.cc https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com; font-src 'self' data:; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">"""
 if "Content-Security-Policy" not in text:
-    text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">\\n' + csp, 1)
+    text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp, 1)
 
 page_replacements = {
     "api.github.com/repos/glidiandev/home-deck/releases/latest":
