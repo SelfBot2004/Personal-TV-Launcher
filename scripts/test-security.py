@@ -25,7 +25,7 @@ wallpaper_checks = [
     "WALLHAVEN_ENDPOINT = 'https://wallhaven.cc/api/v1/search'",
     "fetch(WALLHAVEN_ENDPOINT + '?'",
     "function safeImageUrl(value)",
-    "WALLHAVEN_IMAGE_HOSTS.has(url.hostname)",
+    "raw.includes('<')",
     "catalogue.endpoint !== WALLHAVEN_ENDPOINT",
 ]
 missing_wallpaper = [item for item in wallpaper_checks if item not in wallpaper]
