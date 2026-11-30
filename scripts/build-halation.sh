@@ -402,6 +402,17 @@ tv_icon.write_bytes((root / "halation/veylora-tv-banner.xml").read_bytes())
 page = upstream / "app/src/main/assets/www/index.html"
 text = page.read_text(encoding="utf-8")
 
+# Escape HDMI input IDs before placing them into HTML attributes; the TV/CEC names are external device data.
+for old, new in {
+    'data-port="${p.id}"': 'data-port="${esc(p.id)}"',
+    'data-port="${LIVE.p.id}"': 'data-port="${esc(LIVE.p.id)}"',
+}.items():
+    if old in text:
+        text = text.replace(old, new)
+    elif new not in text:
+        raise SystemExit("Expected HDMI attribute escape point not found: " + old)
+
+
 csp = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://wallhaven.cc https://w.wallhaven.cc data: blob:; connect-src 'self' https://wallhaven.cc https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com; font-src 'self' data:; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">"""
 if "Content-Security-Policy" not in text:
     text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp, 1)
