@@ -14,9 +14,10 @@
     if(item.tab){open(item.tab);return true}
     const bridge=window.NATIVE;
     if(item.liveTv&&typeof bridge?.openLiveTv==='function'){try{bridge.openLiveTv();return true}catch(_){}}
-    if(item.packageName&&typeof bridge?.launch==='function'){try{bridge.launch(item.packageName);return true}catch(_){}}
-    if(item.packageName){const url='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LEANBACK_LAUNCHER;package='+item.packageName+';end';try{location.href=url;return true}catch(_){}}
-    notify(item.name+' shortcut is unavailable on this device');return true;
+    if(item.packageName&&typeof bridge?.launch==='function'){
+      try{if(bridge.launch(item.packageName))return true}catch(_){}
+    }
+    notify('Could not open '+item.name+'. Check that it is installed on this TV.');return true;
   }
   const read=()=>{
     try{
