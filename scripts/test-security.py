@@ -3,6 +3,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 build = (root / "scripts/build-halation.sh").read_text(encoding="utf-8")
 workflow = (root / ".github/workflows/halation-build.yml").read_text(encoding="utf-8")
+wallpaper = (root / "halation/wallhaven.js").read_text(encoding="utf-8")
 # The submodule source is intentionally not checked out by this standalone test;
 # the build script itself applies these hardening controls and fails on anchor drift.
 checks = [
@@ -14,10 +15,21 @@ checks = [
     "setSafeBrowsingEnabled(true)", "WebSettings.MIXED_CONTENT_NEVER_ALLOW",
     "isAllowedNetworkHost", "Content-Security-Policy",
     "usesCleartextTraffic", "api.open-meteo.com", "w.wallhaven.cc",
+    `data-port="${esc(p.id)}"`, `data-port="${esc(LIVE.p.id)}"`,
 ]
 missing = [item for item in checks if item not in build]
 if missing:
     raise SystemExit("Missing TV security hardening: " + ", ".join(missing))
+wallpaper_checks = [
+    "WALLHAVEN_ENDPOINT = 'https://wallhaven.cc/api/v1/search'",
+    "fetch(WALLHAVEN_ENDPOINT + '?'",
+    "function safeImageUrl(value)",
+    "WALLHAVEN_IMAGE_HOSTS.has(url.hostname)",
+    "catalogue.endpoint !== WALLHAVEN_ENDPOINT",
+]
+missing_wallpaper = [item for item in wallpaper_checks if item not in wallpaper]
+if missing_wallpaper:
+    raise SystemExit("Missing wallpaper URL protections: " + ", ".join(missing_wallpaper))
 if "persist-credentials: false" not in workflow or "permissions:" not in workflow or "contents: read" not in workflow:
     raise SystemExit("TV CI permissions/checkout hardening missing")
 for line in workflow.splitlines():
