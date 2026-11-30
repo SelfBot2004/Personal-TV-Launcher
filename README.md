@@ -154,6 +154,8 @@ Features are marked complete only when implemented and tested. The current devel
 
 ## Upstream project and acknowledgements
 
+The maintained [credits and asset register](docs/CREDITS-AND-ASSETS.md) records known contributors, fonts, services, artwork boundaries and release attribution checks.
+
 Veylora builds on the work of other developers. The following credits are retained:
 
 - **[Home Deck](https://github.com/glidiandev/home-deck) — Glidian.** The Android TV launcher foundation. Home Deck is distributed under the MIT License; retain its original copyright and licence notice with the upstream source.
