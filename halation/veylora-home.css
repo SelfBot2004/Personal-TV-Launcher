@@ -9,3 +9,42 @@
 .art.is-focus img{opacity:1;filter:drop-shadow(0 0 16px rgba(94,246,255,.30))}
 .veylora-local-strip{box-sizing:border-box}
 @media(prefers-reduced-motion:reduce){.wallhaven-layer{transition:none}}
+
+/* Override Home Deck's inherited red theme so every launcher surface shares Veylora's calm navy/cyan palette. */
+:root,:root[data-hd-mode]{
+  --hd-c-haze:#102235;
+  --hd-c-haze-2:#0d1b2a;
+  --hd-c-dusk:#0b1420;
+  --hd-c-night:#080e17;
+  --hd-c-surface:#121e2b;
+  --hd-c-surface-2:#182636;
+  --hd-c-row:#101b27;
+  --hd-c-selected:#17404a;
+  --hd-c-cyan-fill:#17434a;
+  --hd-ground:#07090f;
+  --hd-ground-top:#102235;
+  --hd-ground-image:linear-gradient(180deg,#102235 0%,#0d1b2a 12%,#0b1420 30%,#080e17 55%,#07090f 100%);
+  --hd-surface:#121e2b;
+  --hd-surface-2:#182636;
+  --hd-row:#101b27;
+  --hd-plate:rgba(14,24,36,.84);
+  --hd-chrome:#5ef6ff;
+  --hd-chrome-hot:#82f8ff;
+  --hd-chrome-dim:#56a3a2;
+  --hd-chrome-fill:#17434a;
+  --hd-chrome-deep:#081a20;
+  --hd-chrome-rgb:94,246,255;
+  --hd-act:#5ef6ff;
+  --hd-act-soft:#8af8ff;
+  --hd-act-dim:#56a3a2;
+  --hd-act-fill:#17434a;
+  --hd-act-rgb:94,246,255;
+  --hd-select-bg:#17404a;
+  --hd-select-ink:#f4fbfc;
+  --hd-focus:#5ef6ff;
+  --hd-text:#cbd8e0;
+  --hd-text-strong:#f4f8fb;
+  --hd-text-meta:#91a5b3;
+  --hd-text-disabled:#657b89;
+  --hd-glow-strength:.8;
+}
