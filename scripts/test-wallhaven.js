@@ -98,6 +98,10 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
   assert.equal(context.window.WallhavenBackground.getState().purity, 'nsfw');
   assert.equal(layers.every(layer => !layer.classList.isVisible && layer.style.backgroundImage === 'none'), true,
     'switching purity must immediately clear the previous wallpaper');
+  assert.equal(context.window.WallhavenBackground.setApiKey(''), true);
+  assert.equal(context.window.WallhavenBackground.getState().purity, 'sfw',
+    'clearing the API key must disable NSFW mode');
+  assert.deepEqual(nativeCalls, ['legacy-key', 'replacement-secret', ''], 'all key changes should go through Android secure storage');
 
   if (pendingImages[2].onload) pendingImages[2].onload();
   assert.equal(layers.some(layer => layer.dataset.wallhavenId && layer.dataset.wallhavenPurity === '100'), false,
