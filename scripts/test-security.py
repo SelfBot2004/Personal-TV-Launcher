@@ -3,12 +3,11 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 build = (root / "scripts/build-halation.sh").read_text(encoding="utf-8")
 workflow = (root / ".github/workflows/halation-build.yml").read_text(encoding="utf-8")
-manifest = (root / "third_party/home-deck/app/src/main/AndroidManifest.xml")
 # The submodule source is intentionally not checked out by this standalone test;
 # the build script itself applies these hardening controls and fails on anchor drift.
 checks = [
     "AndroidKeyStore", "AES/GCM/NoPadding",
-    "isLaunchablePackage(pkg)", "isUserLaunchablePackage(pkg)", "isHdmiInput(id)",
+    "isLaunchablePackage(pkg)", "isUserLaunchablePackage(pkg)", "isHdmiInput(id)", "boolean letter = (c >= "
     "uri.getUserInfo() != null", "key.length() > 256",
     "setAllowContentAccess(false)",
     "setAllowFileAccessFromFileURLs(false)", "setAllowUniversalAccessFromFileURLs(false)",
