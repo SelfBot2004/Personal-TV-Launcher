@@ -48,7 +48,7 @@
         if (!trustedTitle || !Array.isArray(images)) continue;
         const safeImages = images.filter(item => item && typeof item === 'object' &&
           typeof item.id === 'string' && /^[a-zA-Z0-9]{1,32}$/.test(item.id) &&
-          typeof item.purity === 'string' && /^[01]{3}$/.test(item.purity) &&
+          typeof item.purity === 'string' && item.purity === (purityMode === 'nsfw' ? '001' : '100') &&
           safeImageUrl(item.url)).map(item => ({
             id: item.id, url: safeImageUrl(item.url), thumb: safeImageUrl(item.thumb) || safeImageUrl(item.url),
             title: trustedTitle.title, type: trustedTitle.type, purity: item.purity
@@ -152,7 +152,7 @@
     const url = safeImageUrl(result.path);
     if (!url) return null;
     const purity = String(result.purity || '');
-    if (!/^[01]{3}$/.test(purity)) return null;
+    if (purity !== (purityMode === 'nsfw' ? '001' : '100')) return null;
     const thumb = safeImageUrl(result.thumbs && (result.thumbs.large || result.thumbs.original) || result.path);
     return {
       id: String(result.id),
@@ -289,6 +289,10 @@
       styleFilter = ['cinematic', 'all'].includes(settings.style) ? settings.style : 'cinematic';
       purityMode = settings.purity === 'nsfw' ? 'nsfw' : 'sfw';
     } catch (_) {}
+    if (purityMode === 'nsfw' && !getApiKey()) {
+      purityMode = 'sfw';
+      saveSettings();
+    }
     // Load only the cache matching the restored purity and style settings.
     readCache();
     showNext();
@@ -339,12 +343,24 @@
         if (saved) {
           localStorage.removeItem(API_KEY_STORAGE);
           apiKeyCache = key;
+          if (!key && purityMode === 'nsfw') {
+            clearDisplayedWallpaper();
+            purityMode = 'sfw';
+            saveSettings();
+            clearIndex();
+          }
         }
         return saved;
       }
       if (key) localStorage.setItem(API_KEY_STORAGE, key);
       else localStorage.removeItem(API_KEY_STORAGE);
       apiKeyCache = key;
+      if (!key && purityMode === 'nsfw') {
+        clearDisplayedWallpaper();
+        purityMode = 'sfw';
+        saveSettings();
+        clearIndex();
+      }
       return true;
     } catch (_) { return false; }
   }
