@@ -14,6 +14,7 @@ python3 "$ROOT/scripts/validate-catalog.py"
 
 python3 - "$UPSTREAM" "$ROOT" <<'PY'
 from pathlib import Path
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -413,7 +414,7 @@ for old, new in {
         raise SystemExit("Expected HDMI attribute escape point not found: " + old)
 
 
-csp = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://wallhaven.cc https://w.wallhaven.cc data: blob:; connect-src 'self' https://wallhaven.cc https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com; font-src 'self' data:; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">"""
+csp = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https://wallhaven.cc https://w.wallhaven.cc data: blob:; connect-src 'self' https://wallhaven.cc https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com; font-src 'self' data:; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">"""
 if "Content-Security-Policy" not in text:
     text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + csp, 1)
 
@@ -429,6 +430,23 @@ for old, new in page_replacements.items():
         text = text.replace(old, new)
     elif new not in text:
         raise SystemExit(f"Expected upstream page text not found: {old}")
+
+# Move both inline scripts into bundled same-origin files so CSP can forbid inline JavaScript.
+inline_script_count = 0
+def externalise_inline_script(match):
+    global inline_script_count
+    attrs, source = match.group(1), match.group(2)
+    if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE) or not source.strip():
+        return match.group(0)
+    inline_script_count += 1
+    filename = f"veylora-inline-{inline_script_count}.js"
+    target = upstream / "app/src/main/assets/www" / filename
+    target.write_text(source, encoding="utf-8")
+    return f'<script src="{filename}"></script>'
+
+text = re.sub(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", externalise_inline_script, text, flags=re.IGNORECASE)
+if inline_script_count != 2:
+    raise SystemExit(f"Expected 2 inline scripts to externalise, found {inline_script_count}")
 link = '<link rel="stylesheet" href="halation.css">' + chr(10)
 if "halation.css" not in text:
     text = text.replace("</head>", link + "</head>", 1)
