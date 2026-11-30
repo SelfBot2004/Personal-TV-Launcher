@@ -315,6 +315,59 @@ if "keyCode:" not in activity_text:
     if key_event_anchor not in activity_text:
         raise SystemExit("HomeActivity KeyboardEvent anchor changed")
     activity_text = activity_text.replace(key_event_anchor, key_event_replacement, 1)
+
+# Harden the local WebView: no file/content access, mixed content, popups or unapproved remote hosts.
+activity_text = activity_text.replace(
+    """        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);""",
+    """        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
+        s.setGeolocationEnabled(false);
+        s.setSafeBrowsingEnabled(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setSupportZoom(false);""",
+    1)
+old_request = """            if (HOST.equals(u.getHost()) && path != null && path.startsWith("/native/icon/")) {
+                byte[] png = bridge.iconPng(path.substring("/native/icon/".length()));
+                return png != null ? new WebResourceResponse("image/png", null, new ByteArrayInputStream(png)) : notFound();
+            }
+            return asset(HomeActivity.this, u);"""
+new_request = """            if (HOST.equals(u.getHost())) {
+                if (path != null && path.startsWith("/native/icon/")) {
+                    byte[] png = bridge.iconPng(path.substring("/native/icon/".length()));
+                    return png != null ? new WebResourceResponse("image/png", null, new ByteArrayInputStream(png)) : notFound();
+                }
+                return asset(HomeActivity.this, u);
+            }
+            if ("https".equalsIgnoreCase(u.getScheme()) && isAllowedNetworkHost(u.getHost())) return null;
+            return notFound();"""
+if old_request not in activity_text:
+    raise SystemExit("HomeActivity request interception anchor changed")
+activity_text = activity_text.replace(old_request, new_request, 1)
+host_guard = """
+    private static boolean isAllowedNetworkHost(String host) {
+        if (host == null) return false;
+        switch (host.toLowerCase(Locale.ROOT)) {
+            case "wallhaven.cc":
+            case "w.wallhaven.cc":
+            case "api.open-meteo.com":
+            case "geocoding-api.open-meteo.com":
+            case "api.github.com":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+"""
+if "private static boolean isAllowedNetworkHost(" not in activity_text:
+    activity_anchor = "    /** Serves the page's files and the apps' icons."
+    if activity_anchor not in activity_text:
+        raise SystemExit("HomeActivity host-guard insertion anchor changed")
+    activity_text = activity_text.replace(activity_anchor, host_guard + activity_anchor, 1)
 home_activity.write_text(activity_text, encoding="utf-8")
 
 
@@ -327,6 +380,7 @@ if application is None:
 android_ns = "{http://schemas.android.com/apk/res/android}"
 application.set(android_ns + "icon", "@drawable/veylora_tv_banner")
 application.set(android_ns + "banner", "@drawable/veylora_tv_banner")
+application.set(android_ns + "usesCleartextTraffic", "false")
 tree.write(tv_manifest, encoding="utf-8", xml_declaration=True)
 
 tv_icon = upstream / "app/src/main/res/drawable/veylora_tv_banner.xml"
@@ -335,6 +389,11 @@ tv_icon.write_bytes((root / "halation/veylora-tv-banner.xml").read_bytes())
 
 page = upstream / "app/src/main/assets/www/index.html"
 text = page.read_text(encoding="utf-8")
+
+csp = """<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://wallhaven.cc https://w.wallhaven.cc data: blob:; connect-src 'self' https://wallhaven.cc https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.github.com; font-src 'self' data:; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">"""
+if "Content-Security-Policy" not in text:
+    text = text.replace('<meta charset="utf-8">', '<meta charset="utf-8">\\n' + csp, 1)
+
 page_replacements = {
     "api.github.com/repos/glidiandev/home-deck/releases/latest":
         "api.github.com/repos/SelfBot2004/Personal-TV-Launcher/releases/latest",
