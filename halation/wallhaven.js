@@ -141,12 +141,10 @@
   }
 
   function safeImageUrl(value) {
-    try {
-      const url = new URL(String(value));
-      if (url.protocol !== 'https:' || !WALLHAVEN_IMAGE_HOSTS.has(url.hostname) ||
-          url.username || url.password || (url.port && url.port !== '443')) return '';
-      return url.href;
-    } catch (_) { return ''; }
+    const raw = String(value || '');
+    if (!/^https:\/\/(?:wallhaven\.cc|w\.wallhaven\.cc)(?::443)?\//i.test(raw) ||
+        /[\\s"'<>\\\\]/.test(raw)) return '';
+    return raw;
   }
 
   function normalise(result, title) {
