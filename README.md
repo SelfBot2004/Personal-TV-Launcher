@@ -51,6 +51,16 @@ Veylora TV uses a restrained visual system:
 
 The TV layout is designed around a 1920 × 1080 logical stage and scales to the display.
 
+## Toshiba remote shortcuts
+
+The four coloured keys are mapped in the Android activity and forwarded to the launcher WebView:
+- Red: SmartTube
+- Green: the TV's native Live TV app
+- Yellow: toggle between SFW-only and NSFW-only wallpaper results
+- Blue: Stremio
+
+The D-pad moves focus, OK selects, and Back closes Veylora panels. App shortcuts depend on the corresponding app being installed on the television.
+
 ## Wallpapers
 
 The shared catalogue and search policy are in [wallhaven-catalog.json](halation/catalog/wallhaven-catalog.json).
