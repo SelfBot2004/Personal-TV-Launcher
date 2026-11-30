@@ -436,7 +436,7 @@ inline_script_count = 0
 def externalise_inline_script(match):
     global inline_script_count
     attrs, source = match.group(1), match.group(2)
-    if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE) or not source.strip():
+    if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE) or not source.strip():
         return match.group(0)
     inline_script_count += 1
     filename = f"veylora-inline-{inline_script_count}.js"
@@ -444,7 +444,7 @@ def externalise_inline_script(match):
     target.write_text(source, encoding="utf-8")
     return f'<script src="{filename}"></script>'
 
-text = re.sub(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", externalise_inline_script, text, flags=re.IGNORECASE)
+text = re.sub(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", externalise_inline_script, text, flags=re.IGNORECASE)
 if inline_script_count != 2:
     raise SystemExit(f"Expected 2 inline scripts to externalise, found {inline_script_count}")
 link = '<link rel="stylesheet" href="halation.css">' + chr(10)
