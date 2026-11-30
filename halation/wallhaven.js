@@ -7,7 +7,6 @@
 
   const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
   const WALLHAVEN_ENDPOINT = 'https://wallhaven.cc/api/v1/search';
-  const WALLHAVEN_IMAGE_HOSTS = new Set(['wallhaven.cc', 'w.wallhaven.cc']);
   const CACHE_KEY = 'veylora-wallhaven-metadata-v4';
   const API_KEY_STORAGE = 'veylora-wallhaven-api-key';
   const MAX_CACHED_IMAGES = 1800;
@@ -143,7 +142,8 @@
   function safeImageUrl(value) {
     const raw = String(value || '');
     if (!/^https:\/\/(?:wallhaven\.cc|w\.wallhaven\.cc)(?::443)?\//i.test(raw) ||
-        /[\\s"'<>\\\\]/.test(raw)) return '';
+        raw !== raw.trim() || raw.includes(' ') || raw.includes('"') || raw.includes("'") ||
+        raw.includes('<') || raw.includes('>') || raw.includes('\\')) return '';
     return raw;
   }
 
