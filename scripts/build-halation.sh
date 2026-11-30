@@ -177,6 +177,111 @@ external_method = """
 """
 if "public boolean openExternalUrl(" not in bridge_text:
     bridge_text = bridge_text.replace("    // ---------------------------------------------------------------- apps\n", external_method + "    // ---------------------------------------------------------------- apps\n", 1)
+
+# Treat every value crossing the JavaScript bridge as untrusted.
+def replace_bridge_once(old, new, label):
+    global bridge_text
+    if old not in bridge_text:
+        raise SystemExit("Bridge security patch anchor changed: " + label)
+    bridge_text = bridge_text.replace(old, new, 1)
+
+replace_bridge_once(
+    """    public boolean launch(String pkg) {
+        PackageManager pm = context.getPackageManager();""",
+    """    public boolean launch(String pkg) {
+        if (!isLaunchablePackage(pkg)) return false;
+        PackageManager pm = context.getPackageManager();""",
+    "launch package validation")
+replace_bridge_once(
+    """    public String appInfo(String pkg) {
+        JSONObject o = new JSONObject();""",
+    """    public String appInfo(String pkg) {
+        JSONObject o = new JSONObject();
+        if (!isLaunchablePackage(pkg)) { put(o, "missing", true); return o.toString(); }""",
+    "app info package validation")
+replace_bridge_once(
+    """    public boolean uninstall(String pkg) {
+        try {""",
+    """    public boolean uninstall(String pkg) {
+        if (!isUserLaunchablePackage(pkg) || pkg.equals(context.getPackageName())) return false;
+        try {""",
+    "uninstall package validation")
+replace_bridge_once(
+    """    byte[] iconPng(String pkg) {
+        PackageManager pm = context.getPackageManager();""",
+    """    byte[] iconPng(String pkg) {
+        if (!isLaunchablePackage(pkg)) return null;
+        PackageManager pm = context.getPackageManager();""",
+    "icon package validation")
+replace_bridge_once(
+    """    public boolean switchInput(String id) {
+        Uri uri =""",
+    """    public boolean switchInput(String id) {
+        if (!isHdmiInput(id)) return false;
+        Uri uri =""",
+    "HDMI input validation")
+replace_bridge_once(
+    """            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) return false;""",
+    """            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null
+                    || uri.getUserInfo() != null || (uri.getPort() != -1 && uri.getPort() != 443)) return false;""",
+    "external URL validation")
+replace_bridge_once(
+    """        String key = value == null ? "" : value.trim();""",
+    """        String key = value == null ? "" : value.trim();
+        if (key.length() > 256) return false;
+        for (int i = 0; i < key.length(); i++) if (Character.isISOControl(key.charAt(i))) return false;""",
+    "API key size validation")
+
+helper_methods = """
+    private boolean isLaunchablePackage(String pkg) {
+        if (pkg == null || pkg.length() > 255 || pkg.indexOf('.') <= 0 || pkg.endsWith(".")) return false;
+        boolean segmentStart = true;
+        for (int i = 0; i < pkg.length(); i++) {
+            char c = pkg.charAt(i);
+            if (c == '.') {
+                if (segmentStart) return false;
+                segmentStart = true;
+            } else {
+                if (!(Character.isLetterOrDigit(c) || c == '_')) return false;
+                if (segmentStart && !Character.isLetter(c)) return false;
+                segmentStart = false;
+            }
+        }
+        if (segmentStart) return false;
+        PackageManager pm = context.getPackageManager();
+        return pm.getLeanbackLaunchIntentForPackage(pkg) != null || pm.getLaunchIntentForPackage(pkg) != null;
+    }
+
+    private boolean isUserLaunchablePackage(String pkg) {
+        if (!isLaunchablePackage(pkg)) return false;
+        try {
+            ApplicationInfo info = context.getPackageManager().getApplicationInfo(pkg, 0);
+            return (info.flags & ApplicationInfo.FLAG_SYSTEM) == 0;
+        } catch (PackageManager.NameNotFoundException ignored) {
+            return false;
+        }
+    }
+
+    private boolean isHdmiInput(String id) {
+        if (id == null || id.isEmpty() || id.length() > 512) return false;
+        TvInputManager manager = context.getSystemService(TvInputManager.class);
+        if (manager == null) return false;
+        try {
+            for (TvInputInfo input : manager.getTvInputList()) {
+                if (id.equals(input.getId()) && input.isPassthroughInput()
+                        && input.getType() == TvInputInfo.TYPE_HDMI) return true;
+            }
+        } catch (RuntimeException ignored) {}
+        return false;
+    }
+
+"""
+if "private boolean isUserLaunchablePackage(" not in bridge_text:
+    helper_anchor = "    // ---------------------------------------------------------------- helpers\n"
+    if helper_anchor not in bridge_text:
+        raise SystemExit("Bridge helper insertion anchor changed")
+    bridge_text = bridge_text.replace(helper_anchor, helper_methods + helper_anchor, 1)
+
 bridge.write_text(bridge_text, encoding="utf-8")
 
 # Forward Android TV's four coloured remote keys explicitly to the WebView.
