@@ -18,7 +18,19 @@
     if(item.packageName){const url='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LEANBACK_LAUNCHER;package='+item.packageName+';end';try{location.href=url;return true}catch(_){}}
     notify(item.name+' shortcut is unavailable on this device');return true;
   }
-  const read=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(_){return[]}};
+  const read=()=>{
+    try{
+      const items=JSON.parse(localStorage.getItem(STORE)||'[]');
+      if(!Array.isArray(items))return[];
+      const unique=new Map();
+      for(const item of items){
+        if(!item||typeof item.title!=='string'||!item.title.trim()||!['film','tv'].includes(item.type))continue;
+        const key=item.title.trim().toLowerCase();
+        if(!unique.has(key))unique.set(key,item);
+      }
+      return [...unique.values()];
+    }catch(_){return[]}
+  };
   const write=x=>{try{localStorage.setItem(STORE,JSON.stringify(x))}catch(_){}};
   const root=document.createElement('section');
   root.id='veyloraPanel';root.className='vpanel';root.hidden=true;
@@ -33,13 +45,14 @@
   document.body.appendChild(root);
   const content=$('vpContent'), search=$('vpSearch');
   function saved(){return read().sort((a,b)=>(b.addedAt||0)-(a.addedAt||0))}
-  function tile(t,idx){return `<article class="vp-item"><div class="vp-kind">${t.type==='tv'?'TELEVISION':'FEATURE FILM'}</div><strong>${esc(t.title)}</strong><button data-save="${idx}">${saved().some(x=>x.title===t.title)?'SAVED':'＋ ADD TO LIBRARY'}</button></article>`}
+  function tile(t,idx,isSaved){return `<article class="vp-item"><div class="vp-kind">${t.type==='tv'?'TELEVISION':'FEATURE FILM'}</div><strong>${esc(t.title)}</strong><button data-save="${idx}">${isSaved?'SAVED':'＋ ADD TO LIBRARY'}</button></article>`}
   let filter='all';
   function renderLibrary(){
     const q=search.value.trim().toLowerCase();
     const items=catalogue.filter(t=>(filter==='all'||t.type===filter)&&(!q||t.title.toLowerCase().includes(q)));
+    const savedTitles=new Set(saved().map(item=>item.title.toLowerCase()));
     $('vpTitle').textContent='Your library';
-    content.innerHTML=items.length?'<div class="vp-grid">'+items.map(t=>tile(t,catalogue.indexOf(t))).join('')+'</div>':'<p class="vp-empty">No matching titles in the catalogue.</p>';
+    content.innerHTML=items.length?'<div class="vp-grid">'+items.map(t=>tile(t,catalogue.indexOf(t),savedTitles.has(t.title.toLowerCase()))).join('')+'</div>':'<p class="vp-empty">No matching titles in the catalogue.</p>';
   }
   function renderRecent(){
     $('vpTitle').textContent='Recently added';
@@ -139,26 +152,12 @@
   }
   function renderAppearance(){
     $('vpTitle').textContent='Appearance';
-    const accent=localStorage.getItem('veylora-accent')||'cyan';
     const reduced=document.documentElement.classList.contains('veylora-reduced-motion');
     content.innerHTML=`<div class="vp-grid vp-controls">
-      <article class="vp-item"><div class="vp-kind">ACCENT COLOUR</div><strong>Veylora interface colour</strong>
-        <div class="vp-accent-list"><button data-accent="cyan" class="${accent==='cyan'?'on':''}">CYAN</button><button data-accent="ice" class="${accent==='ice'?'on':''}">ICE</button><button data-accent="violet" class="${accent==='violet'?'on':''}">VIOLET</button><button data-accent="amber" class="${accent==='amber'?'on':''}">AMBER</button></div></article>
       <article class="vp-item"><div class="vp-kind">MOTION</div><strong>${reduced?'Reduced motion':'Standard motion'}</strong><button data-action="motion">${reduced?'ENABLE ANIMATIONS':'REDUCE ANIMATIONS'}</button></article>
-    </div><p class="vp-note">Accent and motion preferences are saved on this TV. Artwork and app content are unchanged.</p>`;
-  }
-  const accents={cyan:['#5ef6ff','94,246,255','#56a3a2'],ice:['#89bfff','137,191,255','#4f7da8'],violet:['#b99cff','185,156,255','#8063b4'],amber:['#ffc878','255,200,120','#b88643']};
-  function setAccent(name){
-    const value=accents[name]||accents.cyan;
-    const rootStyle=document.documentElement.style;
-    rootStyle.setProperty('--acc',value[0]);rootStyle.setProperty('--acc-rgb',value[1]);rootStyle.setProperty('--acc-dim',value[2]);
-    document.documentElement.classList.add('has-acc');
-    try{localStorage.setItem('veylora-accent',name)}catch(_){}
+    </div><p class="vp-note">Veylora uses one consistent dark-and-cyan colour scheme. Motion preference is saved on this TV.</p>`;
   }
   function applyPreferences(){
-    let accent='cyan';
-    try{accent=localStorage.getItem('veylora-accent')||'cyan'}catch(_){}
-    setAccent(accent);
     let reduced=false;
     try{reduced=localStorage.getItem('veylora-reduced-motion')==='1'}catch(_){}
     document.documentElement.classList.toggle('veylora-reduced-motion',reduced);
@@ -249,7 +248,6 @@
     if(b.dataset.filter){filter=b.dataset.filter;root.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));renderLibrary();return}
     if(b.dataset.save!==undefined){const t=catalogue[Number(b.dataset.save)];if(t&&!saved().some(x=>x.title===t.title)){write([...saved(),{...t,addedAt:Date.now()}]);renderLibrary()}return}
     if(b.dataset.remove!==undefined){const items=saved();items.splice(Number(b.dataset.remove),1);write(items);renderRecent();return}
-    if(b.dataset.accent){setAccent(b.dataset.accent);renderAppearance();return}
     if(b.dataset.action){action(b.dataset.action);return}
   });
   search.addEventListener('input',()=>{if(tab==='library')renderLibrary()});
