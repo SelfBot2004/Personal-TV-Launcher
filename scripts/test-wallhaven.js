@@ -46,11 +46,15 @@ const context = {
     json: async () => ({
       endpoint: 'https://wallhaven.cc/api/v1/search',
       defaults: { categories: '100', purity: '100', resolutions: '3840x2160', ratios: '16x9', sorting: 'relevance', resultsPerPage: 24 },
-      titles: []
+      titles: [
+        { type: 'film', title: 'Test Film', query: 'Test Film' },
+        { type: 'tv', title: 'Test Film', query: 'Test Film' }
+      ]
     })
   }),
   Image: FakeImage,
   URLSearchParams,
+  URL,
   setInterval: () => 1,
   clearInterval() {},
   Date,
@@ -63,8 +67,9 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
   version: 1,
   groups: {
     'Test Film': [
-      { id: 'sfw-1', url: 'https://wallhaven.cc/full/test.jpg', thumb: '', title: 'Test Film', type: 'film', purity: 'sfw' },
-      { id: 'sfw-2', url: 'https://wallhaven.cc/full/test-tv.jpg', thumb: '', title: 'Test Film', type: 'tv', purity: 'sfw' }
+      { id: 'sfw-1', url: 'https://wallhaven.cc/full/test.jpg', thumb: '', title: 'Test Film', type: 'film', purity: '100' },
+      { id: 'sfw-2', url: 'https://w.wallhaven.cc/full/test-tv.jpg', thumb: '', title: 'Test Film', type: 'tv', purity: '100' },
+      { id: 'evil-1', url: 'https://attacker.invalid/wallpaper.jpg', thumb: '', title: 'Test Film', type: 'film', purity: '100' }
     ]
   }
 }));
@@ -95,7 +100,7 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
     'switching purity must immediately clear the previous wallpaper');
 
   if (pendingImages[2].onload) pendingImages[2].onload();
-  assert.equal(layers.some(layer => layer.dataset.wallhavenId && layer.dataset.wallhavenPurity === 'sfw'), false,
+  assert.equal(layers.some(layer => layer.dataset.wallhavenId && layer.dataset.wallhavenPurity === '100'), false,
     'a stale SFW image load must not reappear after switching to NSFW');
 
   console.log('Wallpaper safety tests passed.');
