@@ -10,6 +10,10 @@ Veylora TV is a remote-friendly Android TV launcher, currently based on the open
 
 Veylora is an independent project and is not an official Home Deck release.
 
+## Credits and third-party assets
+
+Veylora TV builds on **Home Deck by Glidian** and retains upstream acknowledgements for **KIDŌ (Glidian)**, **cleanyourtv (Gathin)** and **dineshalphaque**. Home Deck also credits the **Michroma, Rajdhani, Saira and Share Tech Mono** typefaces. Weather data is provided by **[Open-Meteo](https://open-meteo.com/)**; wallpaper discovery uses **[Wallhaven](https://wallhaven.cc/)**. Individual wallpapers remain the property of their respective creators, and third-party app logos remain the property of their owners. Credits do not replace permission or licence requirements. The full register, including outstanding verification and release checks, is in **[docs/CREDITS-AND-ASSETS.md](docs/CREDITS-AND-ASSETS.md)**.
+
 ## What Veylora is aiming to be
 
 - A cinematic, artwork-led TV homepage with clear, readable app rows.
