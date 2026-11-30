@@ -54,7 +54,7 @@ const context = {
   setInterval: () => 1,
   clearInterval() {},
   Date,
-  Math,
+  Math: { random: () => 0, floor: Math.floor },
   Promise,
   console
 };
@@ -62,7 +62,10 @@ vm.runInNewContext(fs.readFileSync('halation/wallhaven.js', 'utf8'), context);
 storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
   version: 1,
   groups: {
-    'Test Film': [{ id: 'sfw-1', url: 'https://wallhaven.cc/full/test.jpg', thumb: '', title: 'Test Film', type: 'film', purity: 'sfw' }]
+    'Test Film': [
+      { id: 'sfw-1', url: 'https://wallhaven.cc/full/test.jpg', thumb: '', title: 'Test Film', type: 'film', purity: 'sfw' },
+      { id: 'sfw-2', url: 'https://wallhaven.cc/full/test-tv.jpg', thumb: '', title: 'Test Film', type: 'tv', purity: 'sfw' }
+    ]
   }
 }));
 
@@ -74,6 +77,13 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
   assert.equal(storage.has('veylora-wallhaven-api-key'), false, 'legacy plaintext key should be removed');
   assert.equal(pendingImages.length, 1, 'cached SFW artwork should be preloaded');
   const pending = pendingImages[0];
+  pending.onload();
+
+  context.window.WallhavenBackground.setTypeFilter('film');
+  assert.equal(pendingImages.length, 2, 'a single eligible film must remain selectable when other types are filtered out');
+  pendingImages[1].onload();
+  context.window.WallhavenBackground.rotateNow();
+  assert.equal(pendingImages.length, 3, 'rotation should continue to select the only eligible film');
 
   assert.equal(context.window.WallhavenBackground.setApiKey('replacement-secret'), true);
   assert.deepEqual(nativeCalls, ['legacy-key', 'replacement-secret'], 'Android bridge should receive migrated and newly saved keys');
@@ -84,8 +94,8 @@ storage.set('veylora-wallhaven-metadata-v4-sfw-cinematic', JSON.stringify({
   assert.equal(layers.every(layer => !layer.classList.isVisible && layer.style.backgroundImage === 'none'), true,
     'switching purity must immediately clear the previous wallpaper');
 
-  if (pending.onload) pending.onload();
-  assert.equal(layers.some(layer => layer.dataset.wallhavenId === 'sfw-1'), false,
+  if (pendingImages[2].onload) pendingImages[2].onload();
+  assert.equal(layers.some(layer => layer.dataset.wallhavenId && layer.dataset.wallhavenPurity === 'sfw'), false,
     'a stale SFW image load must not reappear after switching to NSFW');
 
   console.log('Wallpaper safety tests passed.');
