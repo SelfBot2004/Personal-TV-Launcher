@@ -34,7 +34,7 @@ secret_patterns = [
     re.compile(r"AIza[0-9A-Za-z_-]{35}"),
     re.compile(r"xox[baprs]-[A-Za-z0-9-]{20,}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"(?:api[_-]?key|access[_-]?token|client[_-]?secret)\\s*[:=]\\s*['\\"][A-Za-z0-9_./+-]{24,}['\\"]", re.IGNORECASE),
+    re.compile(r"""(?:api[_-]?key|access[_-]?token|client[_-]?secret)\s*[:=]\s*[\'"][A-Za-z0-9_./+-]{24,}[\'"]""", re.IGNORECASE),
 ]
 text_extensions = {".kt", ".java", ".js", ".json", ".xml", ".gradle", ".kts", ".properties", ".yml", ".yaml", ".sh", ".py", ".md", ".txt"}
 for file in root.rglob("*"):
