@@ -1,0 +1,35 @@
+/* Veylora feature surfaces share the homepage's ink, cyan accent and restrained cinematic treatment. */
+.vpanel{position:fixed;inset:0;z-index:1000;color:#eef4f7;font-family:inherit}
+.vpanel[hidden]{display:none}
+.vpanel__shade{position:absolute;inset:0;background:rgba(3,7,13,.78)}
+.vpanel__box{position:absolute;inset:6% 7%;padding:34px 42px;background:linear-gradient(145deg,rgba(17,28,41,.98),rgba(7,12,20,.98));border:1px solid rgba(94,246,255,.24);border-radius:22px;box-shadow:0 25px 90px rgba(0,0,0,.55);display:flex;flex-direction:column;min-height:0}
+.vpanel__head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;padding-bottom:22px}
+.vpanel__eyebrow,.vp-kind,.vpanel footer{font:12px/1.4 monospace;letter-spacing:.16em;color:#5ef6ff}
+.vpanel__head h2{font-size:38px;letter-spacing:.02em;margin:8px 0 0;color:#f4f8fb}
+.vp-close,.vp-tabs button,.vp-filter button,.vp-item button{background:#142331;border:1px solid #ffffff24;border-radius:9px;color:#dce8ed;padding:12px 18px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.08em}
+.vp-tabs{display:flex;gap:10px;padding:18px 0;flex-wrap:wrap}
+.vp-tabs button.on,.vp-filter button.on{border-color:#5ef6ff;color:#5ef6ff;background:#5ef6ff15}
+.vp-search{display:flex;align-items:center;gap:18px;padding-bottom:18px}
+.vp-search input{flex:1;min-width:0;background:#080e17;border:1px solid #ffffff30;border-radius:10px;color:white;padding:16px 18px;font-family:inherit;font-size:20px;outline:none}
+.vp-filter{display:flex;gap:8px}
+.vp-content{overflow:auto;min-height:0;flex:1}
+.vp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px}
+.vp-item{min-height:132px;padding:18px;background:linear-gradient(145deg,#172637,#0d1520);border:1px solid #ffffff18;border-radius:15px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.vp-item strong{font-size:21px;line-height:1.2;flex:1}
+.vp-item button{margin-top:auto}
+.vp-item .vp-kind{font-size:10px;color:#8aa1ad}
+.vp-empty,.vp-note{color:#9baebb;font-size:17px;line-height:1.5}
+.vp-controls .vp-item{min-height:165px}
+.vpanel footer{display:flex;justify-content:space-between;padding-top:18px;margin-top:12px;border-top:1px solid #ffffff20;font-size:10px;color:#8ca0ad}
+.vpanel button.vp-focus,.vpanel input.vp-focus{outline:3px solid #5ef6ff;outline-offset:3px;box-shadow:0 0 22px #5ef6ff40}
+.veylora-local-strip{position:absolute;z-index:20;left:96px;right:96px;bottom:22px;height:34px;display:flex;align-items:center;gap:13px;padding:0 15px;border-left:2px solid #5ef6ff;background:linear-gradient(90deg,rgba(10,19,29,.86),rgba(10,19,29,.35));color:#dce8ed;font:600 13px/1 monospace;letter-spacing:.08em}
+.veylora-local-kicker{color:#5ef6ff;letter-spacing:.18em}
+.veylora-local-sep,.veylora-local-muted{color:#8294a4}
+.veylora-local-muted{font-weight:400;letter-spacing:0}
+.veylora-local-strip button{margin-left:auto;background:transparent;border:1px solid #5ef6ff66;border-radius:6px;color:#5ef6ff;padding:6px 13px;font:600 11px monospace;letter-spacing:.1em}
+.veylora-local-strip [data-f].is-focus,.veylora-local-strip button:focus{outline:2px solid #5ef6ff;outline-offset:3px}
+@media(max-width:1100px){.vpanel__box{inset:3%;padding:22px}.vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+html.veylora-reduced-motion *,html.veylora-reduced-motion *::before,html.veylora-reduced-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+
+.veylora-hotkey-toast{position:fixed;z-index:2000;left:50%;bottom:7%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:rgba(9,18,28,.96);border:1px solid rgba(94,246,255,.45);border-radius:10px;padding:13px 20px;color:#eef8fb;font:600 14px/1.3 sans-serif;letter-spacing:.04em;transition:opacity .18s ease,transform .18s ease}.veylora-hotkey-toast.show{opacity:1;transform:translate(-50%,0)}

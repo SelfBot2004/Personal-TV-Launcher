@@ -1,0 +1,60 @@
+name: Veylora Android builds
+
+on:
+  push:
+    branches:
+      - halation/home-deck-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push supersedes an older build of the same development branch.
+concurrency:
+  group: veylora-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Veylora and Home Deck
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+          accept-android-sdk-licenses: true
+
+      - name: Install Android build tools
+        run: sdkmanager "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+
+      - name: Check Veylora JavaScript syntax
+        run: |
+          node --check halation/wallhaven.js
+          node --check halation/veylora-features.js
+          node --check halation/native.js
+          node scripts/test-wallhaven.js
+          python3 scripts/validate-catalog.py
+          python3 scripts/test-security.py
+
+      - name: Build Veylora TV APK
+        run: bash ./scripts/build-halation.sh
+
+      - name: Upload Veylora TV APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: veylora-tv-debug-apk
+          path: third_party/home-deck/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
