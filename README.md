@@ -29,7 +29,7 @@ Veylora is a launcher and media organiser. It does **not** provide films, televi
 
 ## Project status
 
-<badge>Active development</badge>
+**Status: Active development**
 
 The TV implementation is being developed on the `halation/home-deck-foundation` branch. The public `main` branch is kept separate; the development branch contains the current implementation, technical documentation and build instructions.
 
