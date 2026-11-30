@@ -15,7 +15,7 @@ checks = [
     "setSafeBrowsingEnabled(true)", "WebSettings.MIXED_CONTENT_NEVER_ALLOW",
     "isAllowedNetworkHost", "Content-Security-Policy",
     "usesCleartextTraffic", "api.open-meteo.com", "w.wallhaven.cc",
-    `data-port="${esc(p.id)}"`, `data-port="${esc(LIVE.p.id)}"`,
+    'data-port="${esc(p.id)}"', 'data-port="${esc(LIVE.p.id)}"',
 ]
 missing = [item for item in checks if item not in build]
 if missing:
