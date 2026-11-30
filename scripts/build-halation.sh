@@ -179,6 +179,39 @@ if "public boolean openExternalUrl(" not in bridge_text:
     bridge_text = bridge_text.replace("    // ---------------------------------------------------------------- apps\n", external_method + "    // ---------------------------------------------------------------- apps\n", 1)
 bridge.write_text(bridge_text, encoding="utf-8")
 
+# Forward Android TV's four coloured remote keys explicitly to the WebView.
+home_activity = upstream / "app/src/main/java/dev/glidian/homedeck/HomeActivity.java"
+activity_text = home_activity.read_text(encoding="utf-8")
+menu_case = '''            case KeyEvent.KEYCODE_MENU:
+                key = "ContextMenu";
+                break;
+'''
+colour_cases = '''            case KeyEvent.KEYCODE_PROG_RED:
+                key = "ColorF0Red";
+                break;
+            case KeyEvent.KEYCODE_PROG_GREEN:
+                key = "ColorF1Green";
+                break;
+            case KeyEvent.KEYCODE_PROG_YELLOW:
+                key = "ColorF2Yellow";
+                break;
+            case KeyEvent.KEYCODE_PROG_BLUE:
+                key = "ColorF3Blue";
+                break;
+'''
+if "KeyEvent.KEYCODE_PROG_RED" not in activity_text:
+    if menu_case not in activity_text:
+        raise SystemExit("HomeActivity remote-key switch anchor changed")
+    activity_text = activity_text.replace(menu_case, menu_case + colour_cases, 1)
+key_event_anchor = ''',repeat:" + (e.getRepeatCount() > 0) + ",bubbles:true,cancelable:true}))", null);'''
+key_event_replacement = ''',keyCode:" + e.getKeyCode() + ",which:" + e.getKeyCode()
+                        + ",repeat:" + (e.getRepeatCount() > 0) + ",bubbles:true,cancelable:true}))", null);'''
+if "keyCode:" not in activity_text:
+    if key_event_anchor not in activity_text:
+        raise SystemExit("HomeActivity KeyboardEvent anchor changed")
+    activity_text = activity_text.replace(key_event_anchor, key_event_replacement, 1)
+home_activity.write_text(activity_text, encoding="utf-8")
+
 
 # Apply Veylora's TV banner/icon without modifying the pinned upstream submodule.
 tv_manifest = upstream / "app/src/main/AndroidManifest.xml"
