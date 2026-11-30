@@ -7,7 +7,7 @@ workflow = (root / ".github/workflows/halation-build.yml").read_text(encoding="u
 # the build script itself applies these hardening controls and fails on anchor drift.
 checks = [
     "AndroidKeyStore", "AES/GCM/NoPadding",
-    "isLaunchablePackage(pkg)", "isUserLaunchablePackage(pkg)", "isHdmiInput(id)", "boolean letter = (c >= "
+    "isLaunchablePackage(pkg)", "isUserLaunchablePackage(pkg)", "isHdmiInput(id)", "boolean letter = (c >= ",
     "uri.getUserInfo() != null", "key.length() > 256",
     "setAllowContentAccess(false)",
     "setAllowFileAccessFromFileURLs(false)", "setAllowUniversalAccessFromFileURLs(false)",
