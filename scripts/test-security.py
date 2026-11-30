@@ -13,6 +13,7 @@ checks = [
     "setAllowContentAccess(false)",
     "setAllowFileAccessFromFileURLs(false)", "setAllowUniversalAccessFromFileURLs(false)",
     "setSafeBrowsingEnabled(true)", "WebSettings.MIXED_CONTENT_NEVER_ALLOW",
+    "inline_script_count != 2", "script-src 'self'; script-src-attr 'none';",
     "isAllowedNetworkHost", "Content-Security-Policy",
     "usesCleartextTraffic", "api.open-meteo.com", "w.wallhaven.cc",
     'data-port="${esc(p.id)}"', 'data-port="${esc(LIVE.p.id)}"',
