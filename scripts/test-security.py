@@ -17,6 +17,7 @@ checks = [
     "isAllowedNetworkHost", "Content-Security-Policy",
     "usesCleartextTraffic", "api.open-meteo.com", "w.wallhaven.cc",
     'data-port="${esc(p.id)}"', 'data-port="${esc(LIVE.p.id)}"',
+    "&#39;", "replace(/[^A-Z0-9]/gi",
 ]
 missing = [item for item in checks if item not in build]
 if missing:
