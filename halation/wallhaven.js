@@ -31,6 +31,7 @@
   let scanErrors = 0;
   let scanGeneration = 0;
   let imageRequestGeneration = 0;
+  let apiKeyCache = null;
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const unique = items => [...new Map(items.map(item => [item.id, item])).values()];
@@ -111,20 +112,21 @@
   }
 
   function getApiKey() {
+    if (apiKeyCache !== null) return apiKeyCache;
     try {
       if (window.NATIVE && typeof window.NATIVE.wallhavenApiKey === 'function') {
         const secure = window.NATIVE.wallhavenApiKey() || '';
-        if (secure) return secure;
+        if (secure) return (apiKeyCache = secure);
         // One-time migration for keys saved by older Veylora builds before Android Keystore storage existed.
         const legacy = localStorage.getItem(API_KEY_STORAGE) || '';
-        if (!legacy) return '';
+        if (!legacy) return (apiKeyCache = '');
         if (typeof window.NATIVE.setWallhavenApiKey !== 'function' ||
-            !window.NATIVE.setWallhavenApiKey(legacy)) return '';
+            !window.NATIVE.setWallhavenApiKey(legacy)) return (apiKeyCache = '');
         localStorage.removeItem(API_KEY_STORAGE);
-        return window.NATIVE.wallhavenApiKey() || '';
+        return (apiKeyCache = window.NATIVE.wallhavenApiKey() || '');
       }
-      return localStorage.getItem(API_KEY_STORAGE) || '';
-    } catch (_) { return ''; }
+      return (apiKeyCache = localStorage.getItem(API_KEY_STORAGE) || '');
+    } catch (_) { return (apiKeyCache = ''); }
   }
 
   function normalise(result, title) {
@@ -311,11 +313,15 @@
     try {
       if (window.NATIVE && typeof window.NATIVE.setWallhavenApiKey === 'function') {
         const saved = !!window.NATIVE.setWallhavenApiKey(key);
-        if (saved) localStorage.removeItem(API_KEY_STORAGE);
+        if (saved) {
+          localStorage.removeItem(API_KEY_STORAGE);
+          apiKeyCache = key;
+        }
         return saved;
       }
       if (key) localStorage.setItem(API_KEY_STORAGE, key);
       else localStorage.removeItem(API_KEY_STORAGE);
+      apiKeyCache = key;
       return true;
     } catch (_) { return false; }
   }
