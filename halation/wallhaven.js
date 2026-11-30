@@ -6,6 +6,8 @@
   'use strict';
 
   const CATALOGUE_URL = 'halation/wallhaven-catalog.json';
+  const WALLHAVEN_ENDPOINT = 'https://wallhaven.cc/api/v1/search';
+  const WALLHAVEN_IMAGE_HOSTS = new Set(['wallhaven.cc', 'w.wallhaven.cc']);
   const CACHE_KEY = 'veylora-wallhaven-metadata-v4';
   const API_KEY_STORAGE = 'veylora-wallhaven-api-key';
   const MAX_CACHED_IMAGES = 1800;
@@ -43,7 +45,16 @@
       const parsed = JSON.parse(localStorage.getItem(cacheStorageKey()) || '{}');
       if (parsed.version !== 1 || !parsed.groups) return;
       for (const [title, images] of Object.entries(parsed.groups)) {
-        if (Array.isArray(images)) groups.set(title, unique(images).slice(0, MAX_CACHED_IMAGES));
+        const trustedTitle = catalogue && catalogue.titles.find(item => item.title === title && ['film', 'tv'].includes(item.type));
+        if (!trustedTitle || !Array.isArray(images)) continue;
+        const safeImages = images.filter(item => item && typeof item === 'object' &&
+          typeof item.id === 'string' && /^[a-zA-Z0-9]{1,32}$/.test(item.id) &&
+          typeof item.purity === 'string' && /^[01]{3}$/.test(item.purity) &&
+          safeImageUrl(item.url)).map(item => ({
+            id: item.id, url: safeImageUrl(item.url), thumb: safeImageUrl(item.thumb) || safeImageUrl(item.url),
+            title: trustedTitle.title, type: trustedTitle.type, purity: item.purity
+          }));
+        if (safeImages.length) groups.set(title, unique(safeImages).slice(0, MAX_CACHED_IMAGES));
       }
     } catch (_) {}
   }
@@ -91,7 +102,7 @@
     for (let attempt = 0; attempt < RETRY_LIMIT; attempt++) {
       try {
         const apiKey = getApiKey();
-        const response = await fetch(catalogue.endpoint + '?' + params.toString(), {
+        const response = await fetch(WALLHAVEN_ENDPOINT + '?' + params.toString(), {
           method: 'GET',
           headers: Object.assign({ Accept: 'application/json' }, apiKey ? { 'X-API-Key': apiKey } : {}),
           cache: 'no-store'
@@ -129,15 +140,29 @@
     } catch (_) { return (apiKeyCache = ''); }
   }
 
+  function safeImageUrl(value) {
+    try {
+      const url = new URL(String(value));
+      if (url.protocol !== 'https:' || !WALLHAVEN_IMAGE_HOSTS.has(url.hostname) ||
+          url.username || url.password || (url.port && url.port !== '443')) return '';
+      return url.href;
+    } catch (_) { return ''; }
+  }
+
   function normalise(result, title) {
-    if (!result || !result.id || !result.path) return null;
+    if (!result || !result.id || !/^[a-zA-Z0-9]{1,32}$/.test(String(result.id))) return null;
+    const url = safeImageUrl(result.path);
+    if (!url) return null;
+    const purity = String(result.purity || '');
+    if (!/^[01]{3}$/.test(purity)) return null;
+    const thumb = safeImageUrl(result.thumbs && (result.thumbs.large || result.thumbs.original) || result.path);
     return {
       id: String(result.id),
-      url: String(result.path),
-      thumb: String(result.thumbs && (result.thumbs.large || result.thumbs.original) || result.path),
+      url,
+      thumb: thumb || url,
       title: title.title,
       type: title.type,
-      purity: String(result.purity || '')
+      purity
     };
   }
 
@@ -253,7 +278,7 @@
       const response = await fetch(CATALOGUE_URL, { cache: 'no-cache' });
       if (!response.ok) throw new Error('Catalogue unavailable');
       catalogue = await response.json();
-      if (!catalogue.endpoint || !Array.isArray(catalogue.titles) || !catalogue.defaults) throw new Error('Invalid catalogue');
+      if (catalogue.endpoint !== WALLHAVEN_ENDPOINT || !Array.isArray(catalogue.titles) || !catalogue.defaults) throw new Error('Invalid catalogue');
     } catch (_) {
       return;
     }
