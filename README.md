@@ -38,6 +38,8 @@ The TV launcher is under active development on the `halation/home-deck-foundatio
 
 The wallpaper catalogue currently contains 148 film and television titles. It is a wallpaper-discovery catalogue, not a record of watched films or a synced streaming watchlist.
 
+The exact shared palette and cross-device design rules are documented in [the Veylora design system](docs/VEYLORA-DESIGN-SYSTEM.md).
+
 ## Visual direction
 
 Veylora TV uses a restrained visual system:
