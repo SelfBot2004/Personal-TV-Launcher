@@ -431,6 +431,21 @@ for old, new in page_replacements.items():
     elif new not in text:
         raise SystemExit(f"Expected upstream page text not found: {old}")
 
+# Escape both quote styles and restrict initials generated from installed-app labels.
+old_esc = """const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));"""
+new_esc = """const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));"""
+if old_esc in text:
+    text = text.replace(old_esc, new_esc, 1)
+elif new_esc not in text:
+    raise SystemExit("Expected HTML escape helper not found")
+backslash = chr(92)
+old_initials = "const initials = n => n.split(/" + backslash + "s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();"
+new_initials = "const initials = n => n.split(/" + backslash + "s+/).map(w => w[0]).join('').replace(/[^A-Z0-9]/gi, '').slice(0, 2).toUpperCase() || '?';"
+if old_initials in text:
+    text = text.replace(old_initials, new_initials, 1)
+elif new_initials not in text:
+    raise SystemExit("Expected app initials helper not found")
+
 # Move both inline scripts into bundled same-origin files so CSP can forbid inline JavaScript.
 inline_script_count = 0
 def externalise_inline_script(match):
