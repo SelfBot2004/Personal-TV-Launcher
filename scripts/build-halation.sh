@@ -207,6 +207,16 @@ replace_bridge_once(
         try {""",
     "uninstall package validation")
 replace_bridge_once(
+    """            context.startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException e) {""",
+    """            context.startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {""",
+    "uninstall exception handling")
+replace_bridge_once(
     """    byte[] iconPng(String pkg) {
         PackageManager pm = context.getPackageManager();""",
     """    byte[] iconPng(String pkg) {
@@ -242,8 +252,10 @@ helper_methods = """
                 if (segmentStart) return false;
                 segmentStart = true;
             } else {
-                if (!(Character.isLetterOrDigit(c) || c == '_')) return false;
-                if (segmentStart && !Character.isLetter(c)) return false;
+                boolean letter = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+                boolean digit = c >= '0' && c <= '9';
+                if (!(letter || digit || c == '_')) return false;
+                if (segmentStart && !letter) return false;
                 segmentStart = false;
             }
         }
