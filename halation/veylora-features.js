@@ -151,17 +151,63 @@
     renderLocalContent();
     loadLocalWeather(false);
   }
+  const APPEARANCE_KEY='veylora-appearance-v1';
+  const APPEARANCE={
+    accent:{
+      cyan:{label:'Cyan',hex:'#5ef6ff',rgb:'94,246,255'},
+      violet:{label:'Violet',hex:'#b69cff',rgb:'182,156,255'},
+      amber:{label:'Amber',hex:'#ffc477',rgb:'255,196,119'}
+    },
+    focus:['low','standard','high'],
+    layout:['compact','standard','spacious']
+  };
+  function appearancePreferences(){
+    try{
+      const value=JSON.parse(localStorage.getItem(APPEARANCE_KEY)||'{}');
+      return {
+        accent:APPEARANCE.accent[value.accent]?value.accent:'cyan',
+        focus:APPEARANCE.focus.includes(value.focus)?value.focus:'standard',
+        layout:APPEARANCE.layout.includes(value.layout)?value.layout:'standard'
+      };
+    }catch(_){return {accent:'cyan',focus:'standard',layout:'standard'}}
+  }
+  function saveAppearancePreferences(next){
+    try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(next))}catch(_){}
+    applyAppearancePreferences(next);
+  }
+  function applyAppearancePreferences(value=appearancePreferences()){
+    const root=document.documentElement,accent=APPEARANCE.accent[value.accent]||APPEARANCE.accent.cyan;
+    const glow={low:.45,standard:.8,high:1.25}[value.focus]||.8;
+    root.style.setProperty('--acc',accent.hex);
+    root.style.setProperty('--acc-rgb',accent.rgb);
+    root.style.setProperty('--hd-chrome',accent.hex);
+    root.style.setProperty('--hd-chrome-hot',accent.hex);
+    root.style.setProperty('--hd-chrome-rgb',accent.rgb);
+    root.style.setProperty('--hd-act',accent.hex);
+    root.style.setProperty('--hd-act-soft',accent.hex);
+    root.style.setProperty('--hd-act-rgb',accent.rgb);
+    root.style.setProperty('--hd-focus',accent.hex);
+    root.style.setProperty('--hd-glow-strength',String(glow));
+    root.style.setProperty('--veylora-focus-strength',String({low:.45,standard:1,high:1.45}[value.focus]||1));
+    root.classList.remove('veylora-layout-compact','veylora-layout-standard','veylora-layout-spacious');
+    root.classList.add('veylora-layout-'+value.layout);
+  }
   function renderAppearance(){
     $('vpTitle').textContent='Appearance';
     const reduced=document.documentElement.classList.contains('veylora-reduced-motion');
+    const p=appearancePreferences();
     content.innerHTML=`<div class="vp-grid vp-controls">
+      <article class="vp-item"><div class="vp-kind">ACCENT COLOUR</div><strong>${APPEARANCE.accent[p.accent].label}</strong><button data-action="accent">CYCLE ACCENT COLOUR</button><span class="vp-note">Choose cyan, violet or amber for focus and active controls.</span></article>
+      <article class="vp-item"><div class="vp-kind">FOCUS INTENSITY</div><strong>${p.focus.toUpperCase()}</strong><button data-action="focus">CHANGE FOCUS INTENSITY</button><span class="vp-note">Adjust the visible remote-navigation glow.</span></article>
+      <article class="vp-item"><div class="vp-kind">APP SPACING</div><strong>${p.layout.toUpperCase()}</strong><button data-action="layout">CHANGE HOMEPAGE SPACING</button><span class="vp-note">Choose compact, standard or spacious app tiles.</span></article>
       <article class="vp-item"><div class="vp-kind">MOTION</div><strong>${reduced?'Reduced motion':'Standard motion'}</strong><button data-action="motion">${reduced?'ENABLE ANIMATIONS':'REDUCE ANIMATIONS'}</button></article>
-    </div><p class="vp-note">Veylora uses one consistent dark-and-cyan colour scheme. Motion preference is saved on this TV.</p>`;
+    </div><p class="vp-note">Appearance preferences are saved locally on this TV and restored when Veylora starts.</p>`;
   }
   function applyPreferences(){
     let reduced=false;
     try{reduced=localStorage.getItem('veylora-reduced-motion')==='1'}catch(_){}
     document.documentElement.classList.toggle('veylora-reduced-motion',reduced);
+    applyAppearancePreferences();
   }
   function render(){
     root.querySelectorAll('.vp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.vp===tab));
@@ -238,6 +284,13 @@
     if(name==='highways')window.NATIVE?.openExternalUrl?.('https://www.northlincs.gov.uk/news/tag/highways/');
     if(name==='clear-index')w?.clearIndex?.();
     if(name==='motion'){const next=!document.documentElement.classList.contains('veylora-reduced-motion');document.documentElement.classList.toggle('veylora-reduced-motion',next);try{localStorage.setItem('veylora-reduced-motion',next?'1':'0')}catch(_){}}
+    if(['accent','focus','layout'].includes(name)){
+      const p=appearancePreferences();
+      if(name==='accent'){const keys=Object.keys(APPEARANCE.accent);p.accent=keys[(keys.indexOf(p.accent)+1)%keys.length]}
+      if(name==='focus'){p.focus=APPEARANCE.focus[(APPEARANCE.focus.indexOf(p.focus)+1)%APPEARANCE.focus.length]}
+      if(name==='layout'){p.layout=APPEARANCE.layout[(APPEARANCE.layout.indexOf(p.layout)+1)%APPEARANCE.layout.length]}
+      saveAppearancePreferences(p);
+    }
     if(name==='refresh')location.reload();
     render();
   }
