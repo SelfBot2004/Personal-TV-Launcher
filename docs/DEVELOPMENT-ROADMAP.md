@@ -55,9 +55,9 @@ Acceptance: displayed values have known sources; settings shortcuts have a safe 
 
 - App-row visibility/order and a small number of layout presets (app spacing presets implemented: compact, standard and spacious).
 - Optional clock/date and weather visibility (remaining).
-- Accent palette, focus intensity and reduced-motion preference (accent cycling, focus intensity and reduced-motion controls implemented).
+- Accent palette, focus intensity and reduced-motion preference (accent cycling, focus intensity, reduced-motion and reset-to-default controls implemented).
 - Wallpaper interval, cinematic tag filter, SFW/NSFW purity mode and cache controls (implemented in Wallpaper controls).
-- Restore defaults and persist settings safely (persistence implemented for appearance preferences; reset-to-default action remains).
+- Restore defaults and persist settings safely (implemented for appearance preferences).
 
 Acceptance: preferences survive restart; focus and readability remain clear at TV distance; artwork remains sharp.
 
