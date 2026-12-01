@@ -201,6 +201,7 @@
       <article class="vp-item"><div class="vp-kind">FOCUS INTENSITY</div><strong>${p.focus.toUpperCase()}</strong><button data-action="focus">CHANGE FOCUS INTENSITY</button><span class="vp-note">Adjust the visible remote-navigation glow.</span></article>
       <article class="vp-item"><div class="vp-kind">APP SPACING</div><strong>${p.layout.toUpperCase()}</strong><button data-action="layout">CHANGE HOMEPAGE SPACING</button><span class="vp-note">Choose compact, standard or spacious app tiles.</span></article>
       <article class="vp-item"><div class="vp-kind">MOTION</div><strong>${reduced?'Reduced motion':'Standard motion'}</strong><button data-action="motion">${reduced?'ENABLE ANIMATIONS':'REDUCE ANIMATIONS'}</button></article>
+      <article class="vp-item"><div class="vp-kind">RESET</div><strong>Restore default appearance</strong><button data-action="reset-appearance">RESET APPEARANCE</button><span class="vp-note">Restore cyan, standard focus, standard spacing and standard motion.</span></article>
     </div><p class="vp-note">Appearance preferences are saved locally on this TV and restored when Veylora starts.</p>`;
   }
   function applyPreferences(){
@@ -284,6 +285,7 @@
     if(name==='highways')window.NATIVE?.openExternalUrl?.('https://www.northlincs.gov.uk/news/tag/highways/');
     if(name==='clear-index')w?.clearIndex?.();
     if(name==='motion'){const next=!document.documentElement.classList.contains('veylora-reduced-motion');document.documentElement.classList.toggle('veylora-reduced-motion',next);try{localStorage.setItem('veylora-reduced-motion',next?'1':'0')}catch(_){}}
+    if(name==='reset-appearance'){saveAppearancePreferences({accent:'cyan',focus:'standard',layout:'standard'});document.documentElement.classList.remove('veylora-reduced-motion');try{localStorage.setItem('veylora-reduced-motion','0')}catch(_){}}
     if(['accent','focus','layout'].includes(name)){
       const p=appearancePreferences();
       if(name==='accent'){const keys=Object.keys(APPEARANCE.accent);p.accent=keys[(keys.indexOf(p.accent)+1)%keys.length]}
