@@ -53,11 +53,11 @@ Acceptance: displayed values have known sources; settings shortcuts have a safe 
 
 ## Phase 4 — Homepage personalisation
 
-- App-row visibility/order and a small number of layout presets.
-- Optional clock/date and weather visibility.
-- Accent palette, focus intensity and reduced-motion preference.
-- Wallpaper interval, cinematic tag filter, SFW/NSFW purity mode and cache controls.
-- Restore defaults and persist settings safely.
+- App-row visibility/order and a small number of layout presets (app spacing presets implemented: compact, standard and spacious).
+- Optional clock/date and weather visibility (remaining).
+- Accent palette, focus intensity and reduced-motion preference (accent cycling, focus intensity, reduced-motion and reset-to-default controls implemented).
+- Wallpaper interval, cinematic tag filter, SFW/NSFW purity mode and cache controls (implemented in Wallpaper controls).
+- Restore defaults and persist settings safely (implemented for appearance preferences).
 
 Acceptance: preferences survive restart; focus and readability remain clear at TV distance; artwork remains sharp.
 

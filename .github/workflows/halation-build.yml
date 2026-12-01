@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - halation/home-deck-foundation
+      - work/veylora-tv-completion
+  pull_request:
+    branches:
+      - halation/home-deck-foundation
   workflow_dispatch:
 
 permissions:
